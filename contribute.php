@@ -159,7 +159,7 @@ require __DIR__ . '/includes/public_header.php';
       <h1>আমাদের এলাকার উন্নয়নে আপনিও অংশীদার হোন</h1>
       <p>আপনার একটি ক্ষুদ্র অবদান আমাদের পাড়ার নিরাপত্তা, সড়ক ও সার্বিক উন্নয়নকে এগিয়ে নিয়ে যাবে। সবার সম্মিলিত প্রচেষ্টায় গড়ে উঠুক নিরাপদ ও আধুনিক মধুপুর দক্ষিণপাড়া।</p>
     </div>
-    <div>
+    <div class="contribute-back-wrap">
       <a href="<?= e(base_url('#list')) ?>" class="btn btn-light">← অংশগ্রহণকারী তালিকা দেখুন</a>
     </div>
   </div>
@@ -267,11 +267,6 @@ require __DIR__ . '/includes/public_header.php';
     <?php endif; ?>
 
     <?php if (!$offlineReceipt && !$successReceipt): ?>
-    <div class="contrib-motto-strip" style="background:linear-gradient(135deg,#f0fdfa,#eef2ff);border:1px solid #99f6e4;border-left:4px solid #0d9488;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-      <span style="font-weight:700;font-size:.88rem;color:#0f766e;">একতাই বল — মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল</span>
-      <span style="font-size:.78rem;color:var(--muted);">সকল অবদান সরাসরি তহবিলে যুক্ত হয়</span>
-    </div>
-
     <?php if ($error !== ''): ?>
       <div class="alert alert-error" style="margin-bottom:14px;"><?= e($error) ?></div>
     <?php endif; ?>
@@ -288,12 +283,12 @@ require __DIR__ . '/includes/public_header.php';
       <input type="hidden" name="project_id" value="<?= (int)$defaultProjectId ?>">
 
       <!-- Section 1: Personal Info -->
-      <div class="contrib-step-card contrib-step-panel" data-step="1">
+      <div class="contrib-step-card step-info contrib-step-panel" data-step="1">
         <div class="contrib-step-head">
           <span class="contrib-step-num">১</span>
           <div>
             <h2 class="contrib-step-title">ব্যক্তিগত তথ্য</h2>
-            <div class="contrib-step-sub">তালিকায় আপনার নাম ও যোগাযোগের তথ্য</div>
+            <div class="contrib-step-sub">আপনার নাম ও মোবাইল নম্বর দিন</div>
           </div>
         </div>
 
@@ -309,18 +304,13 @@ require __DIR__ . '/includes/public_header.php';
           </div>
         </div>
 
-        <div class="form-group" style="margin-top:12px;">
-          <label for="note">মন্তব্য / পাড়া (ঐচ্ছিক)</label>
-          <input id="note" name="note" type="text" class="input" placeholder="কোনো বিশেষ তথ্য থাকলে লিখুন" value="<?= e($_POST['note'] ?? '') ?>">
-        </div>
-
         <div class="mobile-step-actions">
           <button type="button" class="btn btn-primary" onclick="goWizardStep(2)">পরবর্তী: টাকার পরিমাণ →</button>
         </div>
       </div>
 
       <!-- Section 2: Amount Selection -->
-      <div class="contrib-step-card contrib-step-panel" data-step="2">
+      <div class="contrib-step-card step-amount contrib-step-panel" data-step="2">
         <div class="contrib-step-head">
           <span class="contrib-step-num">২</span>
           <div>
@@ -351,7 +341,7 @@ require __DIR__ . '/includes/public_header.php';
 
       <!-- Section 3 & 4: Payment Method + Submit -->
       <div class="contrib-step-panel contrib-step3-wrap" data-step="3">
-        <div class="contrib-step-card">
+        <div class="contrib-step-card step-payment">
           <div class="contrib-step-head">
             <span class="contrib-step-num">৩</span>
             <div>
@@ -387,7 +377,7 @@ require __DIR__ . '/includes/public_header.php';
           </div>
         </div>
 
-        <div class="contrib-step-card watermark-card" style="padding:18px 20px;">
+        <div class="contrib-step-card step-submit watermark-card" style="padding:18px 20px;">
           <button type="submit" id="submitContribBtn" class="btn btn-bkash" style="width:100%;padding:13px 20px;font-size:1.02rem;">
             বিকাশের মাধ্যমে পেমেন্ট করুন →
           </button>

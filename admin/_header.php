@@ -37,7 +37,7 @@ $pageSub = $adminPageSub ?? $settings['site_title'];
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageHeading) ?> — অ্যাডমিন | <?= e($settings['site_title']) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=32">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=34">
 </head>
 <body class="admin-body">
   <div class="alpona-ribbon"></div>

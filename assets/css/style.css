@@ -1885,7 +1885,7 @@ tbody tr.clickable-row {
 }
 
 .contribute-hero {
-  padding: 34px 0 64px;
+  padding: 28px 0 32px;
 }
 
 .contribute-hero-layout {
@@ -1894,22 +1894,51 @@ tbody tr.clickable-row {
 }
 
 .contribute-main-section {
-  margin-top: -36px;
+  margin-top: 0;
+  padding: 26px 0 42px;
   position: relative;
   z-index: 4;
 }
 
 .contrib-steps-form {
   display: grid;
-  gap: 16px;
+  gap: 22px;
 }
 
 .contrib-step-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px 22px;
+  padding: 22px 24px;
   box-shadow: var(--shadow-sm);
+}
+
+.contrib-step-card.step-info {
+  border-top: 4px solid #0d9488;
+  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 38%);
+}
+
+.contrib-step-card.step-amount {
+  border-top: 4px solid #4f46e5;
+  background: linear-gradient(180deg, #eef2ff 0%, #ffffff 38%);
+}
+
+.contrib-step-card.step-amount .contrib-step-num {
+  background: linear-gradient(135deg, #4f46e5, #0284c7);
+}
+
+.contrib-step-card.step-payment {
+  border-top: 4px solid #e11d48;
+  background: linear-gradient(180deg, #fff1f2 0%, #ffffff 38%);
+}
+
+.contrib-step-card.step-payment .contrib-step-num {
+  background: linear-gradient(135deg, #e11d48, #db2777);
+}
+
+.contrib-step-card.step-submit {
+  border-top: 4px solid #059669;
+  background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 42%);
 }
 
 .contrib-step-head {
@@ -2279,7 +2308,7 @@ tbody tr.clickable-row {
     justify-content: center;
   }
   .hero.contribute-hero {
-    padding: 15px 0 28px;
+    padding: 16px 0 20px;
   }
   .contribute-hero-layout {
     grid-template-columns: 1fr;
@@ -2299,22 +2328,21 @@ tbody tr.clickable-row {
     padding: 6px 11px;
     font-size: 0.82rem;
   }
+  .contribute-back-wrap {
+    display: none;
+  }
   .contribute-main-section {
-    margin-top: -16px;
-    padding-top: 0;
+    margin-top: 0;
+    padding: 20px 0 32px;
   }
   .contrib-step-card {
-    padding: 16px 15px;
-  }
-  .contrib-motto-strip {
-    padding: 8px 12px !important;
-    margin-bottom: 10px !important;
+    padding: 18px 16px;
   }
   .mobile-wizard-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 16px;
   }
   .mobile-wizard-pill {
     background: #ffffff;
