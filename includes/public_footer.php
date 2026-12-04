@@ -13,15 +13,17 @@
     </div>
   </footer>
   <script>
-    function toggleMobileNav() {
+    function toggleMobileNav(forceState) {
       const nav = document.getElementById('publicNavLinks');
-      if (nav) nav.classList.toggle('open');
+      const backdrop = document.getElementById('publicNavBackdrop');
+      if (!nav) return;
+      const open = typeof forceState === 'boolean' ? forceState : !nav.classList.contains('open');
+      nav.classList.toggle('open', open);
+      if (backdrop) backdrop.classList.toggle('open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
     }
     document.querySelectorAll('#publicNavLinks a').forEach(a => {
-      a.addEventListener('click', () => {
-        const nav = document.getElementById('publicNavLinks');
-        if (nav) nav.classList.remove('open');
-      });
+      a.addEventListener('click', () => toggleMobileNav(false));
     });
   </script>
 </body>

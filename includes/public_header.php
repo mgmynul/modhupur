@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /**
- * Shared public header & navigation bar.
+ * Shared public header & slide-in side drawer navigation.
  * Expected variables: $settings (array), $pageTitle (string), $activeNav (string), optional $extraHeadHtml (string)
  */
 $activeNav = $activeNav ?? 'home';
@@ -15,7 +15,7 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
   <?= $extraHeadHtml ?? '' ?>
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=8">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=10">
 </head>
 <body>
   <div class="alpona-ribbon"></div>
@@ -31,12 +31,19 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
 
       <div class="nav-mobile-actions">
         <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid btn-sm">অংশগ্রহণ</a>
-        <button type="button" class="nav-toggle" aria-label="মেনু" onclick="toggleMobileNav()">
+        <button type="button" class="nav-toggle" aria-label="মেনু" onclick="toggleMobileNav(true)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
 
       <nav class="nav-links" id="publicNavLinks">
+        <div class="drawer-head">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <img src="<?= e(base_url('assets/img/logo.png')) ?>" alt="লোগো" style="width:32px;height:32px;border-radius:50%;">
+            <strong style="font-size:.98rem;">মেনু</strong>
+          </div>
+          <button type="button" class="close-btn" aria-label="বন্ধ করুন" onclick="toggleMobileNav(false)">✕</button>
+        </div>
         <a href="<?= e(base_url()) ?>" class="nav-link <?= $activeNav === 'home' ? 'active' : '' ?>">হোম পেজ</a>
         <a href="<?= e(base_url('#projects')) ?>" class="nav-link">কর্মকাণ্ড</a>
         <a href="<?= e(base_url('#list')) ?>" class="nav-link">অংশগ্রহণকারী</a>
@@ -51,4 +58,5 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
       </nav>
     </div>
   </header>
+  <div class="nav-backdrop" id="publicNavBackdrop" onclick="toggleMobileNav(false)"></div>
   <main class="page-main">

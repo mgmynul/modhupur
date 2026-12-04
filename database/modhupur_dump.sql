@@ -178,7 +178,7 @@ CREATE TABLE `projects` (
 
 LOCK TABLES `projects` WRITE;
 /*!40000 ALTER TABLE `projects` DISABLE KEYS */;
-INSERT INTO `projects` VALUES (1,'রাস্তায় সিসি ক্যামেরা স্থাপন প্রকল্প','সিসি ক্যামেরা','নিরাপত্তা ও সিসি ক্যামেরা','মধুপুর দক্ষিণপাড়া, পাবনা এলাকার গুরুত্বপূর্ণ রাস্তা ও মোড়গুলোতে সিসি ক্যামেরা স্থাপন এবং রক্ষণাবেক্ষণ কার্যক্রম।',220000.00,'চলমান','2026-12-04 09:01:14');
+INSERT INTO `projects` VALUES (1,'রাস্তায় সিসি ক্যামেরা স্থাপন প্রকল্প','সিসি ক্যামেরা','নিরাপত্তা ও সিসি ক্যামেরা','মধুপুর দক্ষিণপাড়া, পাবনা এলাকার গুরুত্বপূর্ণ রাস্তা ও মোড়গুলোতে সিসি ক্যামেরা স্থাপন এবং রক্ষণাবেক্ষণ কার্যক্রম।',250000.00,'চলমান','2026-12-04 09:01:14');
 /*!40000 ALTER TABLE `projects` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -216,4 +216,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-04 16:14:29
+-- Dump completed on 2026-12-04 21:32:51

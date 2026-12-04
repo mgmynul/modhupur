@@ -34,8 +34,10 @@ $projectsSql = "
 $projectsRaw = $pdo->query($projectsSql)->fetchAll();
 
 $projects = [];
+$totalTarget = 0.0;
 foreach ($projectsRaw as $p) {
     $target = (float)$p['target_amount'];
+    $totalTarget += $target;
     $paid = (float)$p['total_paid'];
     $pct = $target > 0 ? min(100, ($paid / $target) * 100) : 0;
     $pctLabel = ($pct > 0 && $pct < 1) ? number_format($pct, 1) : (string)round($pct);
@@ -43,7 +45,10 @@ foreach ($projectsRaw as $p) {
         'id' => (int)$p['id'],
         'title' => $p['title'],
         'short_title' => $p['short_title'],
-        'pct_width' => $pct > 0 ? max(1.5, round($pct, 2)) : 0,
+        'paid' => $paid,
+        'pct' => $pct,
+        'pct_decimals' => ($pct > 0 && $pct < 1) ? 1 : 0,
+        'pct_width' => $pct > 0 ? max(1.8, round($pct, 2)) : 0,
         'pct_label' => bn_digits($pctLabel),
         'target_fmt' => format_taka($target),
         'paid_fmt' => format_taka($paid),
@@ -100,6 +105,8 @@ foreach ($rows as $idx => $r) {
     ];
 }
 
+$heroPct = $totalTarget > 0 ? min(100, ($totalPaid / $totalTarget) * 100) : 0;
+
 $payload = [
     'summary' => [
         'total_count' => $totalCount,
@@ -110,6 +117,12 @@ $payload = [
         'total_due' => $totalDue,
         'total_expense' => $totalExpense,
         'net_balance' => $netBalance,
+        'total_target' => $totalTarget,
+        'hero_pct' => $heroPct,
+        'hero_pct_decimals' => ($heroPct > 0 && $heroPct < 1) ? 1 : 0,
+        'hero_pct_width' => $heroPct > 0 ? max(1.8, round($heroPct, 2)) : 0,
+        'hero_is_warning' => $heroPct < 25,
+        'total_target_fmt' => format_taka($totalTarget),
         'total_count_bn' => bn_digits($totalCount),
         'paid_count_bn' => bn_digits($paidCount),
         'due_count_bn' => bn_digits($dueCount),

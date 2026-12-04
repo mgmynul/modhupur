@@ -19,7 +19,7 @@ $pendingCount = (int)$pdo->query("SELECT COUNT(*) FROM contributions WHERE appro
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>অ্যাডমিন প্যানেল — <?= e($settings['site_title']) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=8">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=10">
 </head>
 <body>
   <div class="alpona-ribbon"></div>
@@ -35,12 +35,19 @@ $pendingCount = (int)$pdo->query("SELECT COUNT(*) FROM contributions WHERE appro
 
       <div class="nav-mobile-actions">
         <a href="<?= e(base_url()) ?>" target="_blank" class="btn btn-primary btn-sm">লাইভ সাইট</a>
-        <button type="button" class="nav-toggle" aria-label="মেনু" onclick="document.getElementById('adminNavLinks').classList.toggle('open')">
+        <button type="button" class="nav-toggle" aria-label="মেনু" onclick="toggleAdminNav(true)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
 
       <nav class="nav-links" id="adminNavLinks">
+        <div class="drawer-head">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <img src="<?= e(base_url('assets/img/logo.png')) ?>" alt="লোগো" style="width:32px;height:32px;border-radius:50%;">
+            <strong style="font-size:.98rem;">অ্যাডমিন মেনু</strong>
+          </div>
+          <button type="button" class="close-btn" aria-label="বন্ধ করুন" onclick="toggleAdminNav(false)">✕</button>
+        </div>
         <a href="<?= e(base_url('admin/index.php')) ?>" class="nav-link <?= $currentScript === 'index.php' ? 'active' : '' ?>">ড্যাশবোর্ড</a>
         <a href="<?= e(base_url('admin/projects.php')) ?>" class="nav-link <?= $currentScript === 'projects.php' ? 'active' : '' ?>">প্রজেক্ট</a>
         <a href="<?= e(base_url('admin/expenses.php')) ?>" class="nav-link <?= $currentScript === 'expenses.php' ? 'active' : '' ?>">ব্যয়ের হিসাব</a>
@@ -51,6 +58,16 @@ $pendingCount = (int)$pdo->query("SELECT COUNT(*) FROM contributions WHERE appro
       </nav>
     </div>
   </header>
+  <div class="nav-backdrop" id="adminNavBackdrop" onclick="toggleAdminNav(false)"></div>
+  <script>
+    function toggleAdminNav(open) {
+      const nav = document.getElementById('adminNavLinks');
+      const bd = document.getElementById('adminNavBackdrop');
+      if (nav) nav.classList.toggle('open', open);
+      if (bd) bd.classList.toggle('open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+  </script>
 
   <main class="container page-main" style="padding-top:22px;padding-bottom:36px;">
     <div class="shortcut-bar">

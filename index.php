@@ -102,6 +102,11 @@ require __DIR__ . '/includes/public_header.php';
     <path d="M36 36 L94 86 L164 36 L114 94 L164 164 L106 114 L36 164 L86 106 Z" stroke="white" stroke-width="1.2"/>
     <circle cx="100" cy="100" r="10" fill="white"/>
   </svg>
+  <svg class="hero-ornament-left" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="88" stroke="white" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <circle cx="100" cy="100" r="56" stroke="white" stroke-width="1.4"/>
+    <path d="M100 16 L114 86 L184 100 L114 114 L100 184 L86 114 L16 100 L86 86 Z" stroke="white" stroke-width="1.3"/>
+  </svg>
   <div class="container hero-layout">
     <div>
       <h1><?= e($settings['site_title']) ?></h1>
@@ -119,7 +124,7 @@ require __DIR__ . '/includes/public_header.php';
     <div class="hero-spotlight <?= $heroPct < 25 ? 'is-warning' : '' ?>" id="heroSpotlight">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
         <span class="hero-spotlight-label" style="margin-bottom:0;">সর্বমোট তালিকাভুক্ত তহবিল</span>
-        <span class="live-pill" id="heroLivePill"><span class="live-dot"></span><?= $heroPct < 25 ? 'সংগ্রহ কম · লাইভ' : 'লাইভ' ?></span>
+        <span class="live-pill" id="heroLivePill"><span class="live-dot"></span>লাইভ</span>
       </div>
       <div class="hero-spotlight-amount" id="heroTotalPledged" data-count-to="<?= (float)$totalPledged ?>" data-suffix=" ৳"><?= format_taka($totalPledged) ?></div>
       <div style="margin-top:12px;">
@@ -324,6 +329,7 @@ require __DIR__ . '/includes/public_header.php';
                 ?>
                 <tr
                   class="clickable-row print-match"
+                  data-id="<?= (int)$row['id'] ?>"
                   data-name="<?= e(mb_strtolower($row['member_name'], 'UTF-8')) ?>"
                   data-status="<?= e($row['status']) ?>"
                   data-project="<?= (int)$row['project_id'] ?>"
@@ -385,8 +391,9 @@ require __DIR__ . '/includes/public_header.php';
 </div>
 
 <script>
-  const PAGE_SIZE = 20;
-  let visibleLimit = PAGE_SIZE;
+  const INITIAL_PAGE_SIZE = 20;
+  const LOAD_MORE_STEP = 10;
+  let visibleLimit = INITIAL_PAGE_SIZE;
   let currentVersion = '';
   const LIVE_URL = <?= json_encode(base_url('api/live.php')) ?>;
 
@@ -415,7 +422,7 @@ require __DIR__ . '/includes/public_header.php';
 
   function applyFilters(resetLimit = true) {
     if (resetLimit) {
-      visibleLimit = PAGE_SIZE;
+      visibleLimit = INITIAL_PAGE_SIZE;
     }
     const query = searchInput.value.trim().toLowerCase();
     const proj = projectFilter.value;
@@ -453,7 +460,8 @@ require __DIR__ . '/includes/public_header.php';
     const remaining = matched.length - shownCount;
     if (remaining > 0) {
       loadMoreWrap.style.display = 'flex';
-      loadMoreBtn.textContent = `আরও দেখুন (আরও ${toBn(remaining)} জন বাকি)`;
+      const nextBatch = Math.min(LOAD_MORE_STEP, remaining);
+      loadMoreBtn.textContent = `আরও দেখুন (+${toBn(nextBatch)} জন · মোট বাকি ${toBn(remaining)} জন)`;
     } else {
       loadMoreWrap.style.display = 'none';
     }
@@ -485,7 +493,7 @@ require __DIR__ . '/includes/public_header.php';
   }
 
   loadMoreBtn.addEventListener('click', () => {
-    visibleLimit += PAGE_SIZE;
+    visibleLimit += LOAD_MORE_STEP;
     applyFilters(false);
   });
 
@@ -511,6 +519,51 @@ require __DIR__ . '/includes/public_header.php';
     document.getElementById('detailModal').classList.remove('open');
   }
 
+  function buildRowElement(it) {
+    const tr = document.createElement('tr');
+    tr.className = 'clickable-row print-match';
+    tr.dataset.id = String(it.id);
+    updateRowElement(tr, it, false);
+    return tr;
+  }
+
+  function updateRowElement(tr, it, highlightIfChanged = true) {
+    const isPaid = it.status === 'জমা';
+    const detailStr = JSON.stringify({
+      serial: it.serial_bn,
+      name: it.name,
+      project: it.project_short,
+      amount: it.amount_fmt,
+      status: it.status,
+      paid_date: it.date_bn
+    });
+    const metaLine = escapeHtml(it.project_short) + (it.date_bn !== '—' ? ' · ' + escapeHtml(it.date_bn) : '');
+    const changed = highlightIfChanged && (tr.dataset.detail !== detailStr);
+
+    tr.dataset.name = it.name_lower;
+    tr.dataset.status = it.status;
+    tr.dataset.project = String(it.project_id);
+    tr.dataset.amount = String(it.amount);
+    tr.dataset.detail = detailStr;
+
+    if (!tr.children.length || changed) {
+      tr.innerHTML = `
+        <td class="col-serial text-center" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}</td>
+        <td class="col-name"><span class="mobile-only" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}. </span><strong>${escapeHtml(it.name)}</strong></td>
+        <td class="col-project"><span class="short-tag">${escapeHtml(it.project_short)}</span></td>
+        <td class="col-amount text-right"><strong>${escapeHtml(it.amount_fmt)}</strong></td>
+        <td class="col-mobile-meta">${metaLine}</td>
+        <td class="col-status text-center"><span class="badge ${isPaid ? 'badge-paid' : 'badge-due'}">${escapeHtml(it.status)}</span></td>
+        <td class="col-date" style="color:var(--muted);font-size:.86rem;">${escapeHtml(it.date_bn)}</td>
+      `;
+    }
+    if (changed) {
+      tr.classList.remove('row-flash');
+      void tr.offsetWidth;
+      tr.classList.add('row-flash');
+    }
+  }
+
   async function syncLiveData() {
     if (document.hidden) return;
     try {
@@ -525,14 +578,25 @@ require __DIR__ . '/includes/public_header.php';
       currentVersion = data.version;
 
       const s = data.summary;
-      animateCounter(document.getElementById('heroTotalPledged'), s.total_pledged, ' ৳', 0);
-      animateCounter(document.getElementById('kpiTotalPaid'), s.total_paid, ' ৳', 0);
+      animateCounter(document.getElementById('heroTotalPledged'), s.total_pledged, ' ৳', 0, 750);
+      animateCounter(document.getElementById('heroPctNum'), s.hero_pct, '%', s.hero_pct_decimals, 750);
+      const heroBar = document.getElementById('heroProgressFill');
+      if (heroBar) {
+        heroBar.dataset.targetWidth = String(s.hero_pct_width);
+        heroBar.style.width = `${s.hero_pct_width}%`;
+      }
+      const spot = document.getElementById('heroSpotlight');
+      if (spot) {
+        spot.classList.toggle('is-warning', !!s.hero_is_warning);
+      }
+
+      animateCounter(document.getElementById('kpiTotalPaid'), s.total_paid, ' ৳', 0, 750);
       document.getElementById('kpiPaidMeta').textContent = `${s.paid_count_bn} জন জমা দিয়েছেন`;
-      animateCounter(document.getElementById('kpiTotalDue'), s.total_due, ' ৳', 0);
+      animateCounter(document.getElementById('kpiTotalDue'), s.total_due, ' ৳', 0, 750);
       document.getElementById('kpiDueMeta').textContent = `${s.due_count_bn} জনের বকেয়া`;
-      animateCounter(document.getElementById('kpiNetBalance'), s.net_balance, ' ৳', 0);
+      animateCounter(document.getElementById('kpiNetBalance'), s.net_balance, ' ৳', 0, 750);
       document.getElementById('kpiExpenseMeta').textContent = `মোট ব্যয়: ${s.total_expense_fmt}`;
-      animateCounter(document.getElementById('kpiTotalCount'), s.total_count, ' জন', 0);
+      animateCounter(document.getElementById('kpiTotalCount'), s.total_count, ' জন', 0, 750);
       document.getElementById('pillAll').textContent = `সবাই (${s.total_count_bn})`;
       document.getElementById('pillPaid').textContent = `জমা (${s.paid_count_bn})`;
       document.getElementById('pillDue').textContent = `বকেয়া (${s.due_count_bn})`;
@@ -540,36 +604,44 @@ require __DIR__ . '/includes/public_header.php';
       data.projects.forEach(p => {
         const card = document.querySelector(`[data-proj-card="${p.id}"]`);
         if (card) {
-          card.querySelector('.proj-paid-val').textContent = p.paid_fmt;
-          card.querySelector('.proj-pct-val').textContent = p.pct_label;
-          card.querySelector('.proj-progress-fill').style.width = `${p.pct_width}%`;
+          animateCounter(card.querySelector('.proj-paid-val'), p.paid, ' ৳', 0, 750);
+          animateCounter(card.querySelector('.proj-pct-val'), p.pct, '', p.pct_decimals, 750);
+          const pBar = card.querySelector('.proj-progress-fill');
+          pBar.dataset.targetWidth = String(p.pct_width);
+          pBar.style.width = `${p.pct_width}%`;
         }
       });
 
+      // Granular in-place DOM diffing by data-id (no full table flicker)
       if (data.items.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" class="col-empty" style="padding:28px;color:var(--muted);">এখনো কোনো এন্ট্রি যুক্ত করা হয়নি।</td></tr>';
       } else {
-        tbody.innerHTML = data.items.map(it => {
-          const isPaid = it.status === 'জমা';
-          const detail = JSON.stringify({
-            serial: it.serial_bn,
-            name: it.name,
-            project: it.project_short,
-            amount: it.amount_fmt,
-            status: it.status,
-            paid_date: it.date_bn
-          });
-          const metaLine = escapeHtml(it.project_short) + (it.date_bn !== '—' ? ' · ' + escapeHtml(it.date_bn) : '');
-          return `<tr class="clickable-row print-match" data-name="${escapeHtml(it.name_lower)}" data-status="${escapeHtml(it.status)}" data-project="${it.project_id}" data-amount="${it.amount}" data-detail='${escapeHtml(detail)}'>
-            <td class="col-serial text-center" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}</td>
-            <td class="col-name"><span class="mobile-only" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}. </span><strong>${escapeHtml(it.name)}</strong></td>
-            <td class="col-project"><span class="short-tag">${escapeHtml(it.project_short)}</span></td>
-            <td class="col-amount text-right"><strong>${escapeHtml(it.amount_fmt)}</strong></td>
-            <td class="col-mobile-meta">${metaLine}</td>
-            <td class="col-status text-center"><span class="badge ${isPaid ? 'badge-paid' : 'badge-due'}">${escapeHtml(it.status)}</span></td>
-            <td class="col-date" style="color:var(--muted);font-size:.86rem;">${escapeHtml(it.date_bn)}</td>
-          </tr>`;
-        }).join('');
+        const existingMap = new Map();
+        Array.from(tbody.querySelectorAll('tr.clickable-row')).forEach(tr => {
+          existingMap.set(tr.dataset.id, tr);
+        });
+        const emptyRow = tbody.querySelector('.col-empty')?.closest('tr');
+        if (emptyRow) emptyRow.remove();
+
+        const incomingIds = new Set(data.items.map(it => String(it.id)));
+        existingMap.forEach((tr, id) => {
+          if (!incomingIds.has(id)) tr.remove();
+        });
+
+        data.items.forEach((it, idx) => {
+          const id = String(it.id);
+          let tr = existingMap.get(id);
+          if (tr) {
+            updateRowElement(tr, it, true);
+          } else {
+            tr = buildRowElement(it);
+            tr.classList.add('row-flash');
+          }
+          const currentAtIdx = tbody.children[idx];
+          if (currentAtIdx !== tr) {
+            tbody.insertBefore(tr, currentAtIdx || null);
+          }
+        });
       }
       bindRowClicks();
       applyFilters(false);
@@ -629,7 +701,7 @@ require __DIR__ . '/includes/public_header.php';
   applyFilters(true);
   runInitialAnimations();
   syncLiveData();
-  setInterval(syncLiveData, 5000);
+  setInterval(syncLiveData, 3000);
 </script>
 
 <?php require __DIR__ . '/includes/public_footer.php'; ?>
