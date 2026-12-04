@@ -2365,6 +2365,18 @@ tbody tr.row-paid:nth-child(even) {
   .hero-text-col > .hero-actions {
     order: 4;
     justify-content: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .hero-text-col > .hero-actions .btn {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .hero-text-col > .hero-actions .btn svg {
+    width: 14px;
+    height: 14px;
   }
   .hero.contribute-hero {
     padding: 16px 0 20px;
