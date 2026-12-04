@@ -80,110 +80,86 @@ $recentTxRows = $pdo->query("
   </div>
 
   <div class="admin-dash-grid">
-    <a href="<?= e(base_url('admin/contributors.php')) ?>" class="admin-dash-tile">
+    <a href="<?= e(base_url('admin/contributors.php')) ?>" class="admin-dash-tile tile-indigo">
       <div class="admin-dash-tile-top">
-        <span class="admin-dash-icon indigo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </span>
         <span class="admin-dash-pill"><?= bn_digits($summary['total_count'] ?? 0) ?> জন</span>
       </div>
-      <div>
-        <div class="admin-dash-title">অংশগ্রহণকারী তালিকা</div>
-        <div class="admin-dash-desc">জমা/বকেয়া আপডেট, সার্চ, এডিট ও ডিলিট করুন</div>
-      </div>
+      <div class="admin-dash-title">অংশগ্রহণকারী তালিকা</div>
+      <span class="admin-dash-wm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
     </a>
 
-    <a href="<?= e(base_url('admin/add.php')) ?>" class="admin-dash-tile">
+    <a href="<?= e(base_url('admin/add.php')) ?>" class="admin-dash-tile tile-teal">
       <div class="admin-dash-tile-top">
-        <span class="admin-dash-icon teal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        </span>
-        <span class="admin-dash-pill">+ নতুন এন্ট্রি</span>
+        <span class="admin-dash-pill">+ যুক্ত করুন</span>
       </div>
-      <div>
-        <div class="admin-dash-title">নতুন তালিকা যুক্ত</div>
-        <div class="admin-dash-desc">নতুন দাতা বা অংশগ্রহণকারী যোগ করুন</div>
-      </div>
+      <div class="admin-dash-title">নতুন তালিকা যুক্ত</div>
+      <span class="admin-dash-wm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </span>
     </a>
 
-    <a href="<?= e(base_url('admin/requests.php')) ?>" class="admin-dash-tile">
+    <a href="<?= e(base_url('admin/requests.php')) ?>" class="admin-dash-tile tile-rose">
       <div class="admin-dash-tile-top">
-        <span class="admin-dash-icon rose">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        </span>
         <span class="admin-dash-pill <?= $pendingCount > 0 ? 'urgent' : '' ?>">
-          <?= $pendingCount > 0 ? bn_digits($pendingCount) . ' টি অপেক্ষমাণ' : 'সব যাচাইকৃত' ?>
+          <?= $pendingCount > 0 ? bn_digits($pendingCount) . 'টি অপেক্ষমাণ' : 'যাচাইকৃত' ?>
         </span>
       </div>
-      <div>
-        <div class="admin-dash-title">অনলাইন আবেদন</div>
-        <div class="admin-dash-desc">অনলাইন জমা ও প্রতিশ্রুতি আবেদন যাচাই করুন</div>
-      </div>
+      <div class="admin-dash-title">অনলাইন আবেদন</div>
+      <span class="admin-dash-wm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
     </a>
 
-    <a href="<?= e(base_url('admin/projects.php')) ?>" class="admin-dash-tile">
+    <a href="<?= e(base_url('admin/projects.php')) ?>" class="admin-dash-tile tile-sky">
       <div class="admin-dash-tile-top">
-        <span class="admin-dash-icon sky">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        </span>
-        <span class="admin-dash-pill"><?= bn_digits($projectCount) ?> টি প্রজেক্ট</span>
+        <span class="admin-dash-pill"><?= bn_digits($projectCount) ?>টি প্রজেক্ট</span>
       </div>
-      <div>
-        <div class="admin-dash-title">প্রজেক্ট ম্যানেজ</div>
-        <div class="admin-dash-desc">নতুন উন্নয়ন কর্মকাণ্ড তৈরি ও সম্পাদনা করুন</div>
-      </div>
+      <div class="admin-dash-title">প্রজেক্ট ম্যানেজ</div>
+      <span class="admin-dash-wm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </span>
     </a>
 
-    <a href="<?= e(base_url('admin/target.php')) ?>" class="admin-dash-tile">
+    <a href="<?= e(base_url('admin/target.php')) ?>" class="admin-dash-tile tile-amber">
       <div class="admin-dash-tile-top">
-        <span class="admin-dash-icon amber">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-        </span>
         <span class="admin-dash-pill"><?= format_taka($targetAmount) ?></span>
       </div>
-      <div>
-        <div class="admin-dash-title">লক্ষ্যমাত্রা পরিবর্তন</div>
-        <div class="admin-dash-desc">প্রজেক্টের মোট টাকার টার্গেট আপডেট করুন</div>
-      </div>
+      <div class="admin-dash-title">লক্ষ্যমাত্রা পরিবর্তন</div>
+      <span class="admin-dash-wm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </span>
     </a>
 
-    <a href="<?= e(base_url('admin/expenses.php')) ?>" class="admin-dash-tile">
+    <a href="<?= e(base_url('admin/expenses.php')) ?>" class="admin-dash-tile tile-violet">
       <div class="admin-dash-tile-top">
-        <span class="admin-dash-icon amber">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-        </span>
-        <span class="admin-dash-pill"><?= bn_digits($expenseCount) ?> টি এন্ট্রি</span>
+        <span class="admin-dash-pill"><?= bn_digits($expenseCount) ?>টি এন্ট্রি</span>
       </div>
-      <div>
-        <div class="admin-dash-title">ব্যয়ের হিসাব</div>
-        <div class="admin-dash-desc">মোট ব্যয়: <?= format_taka($totalExpense) ?> · ভাউচার যুক্ত করুন</div>
-      </div>
+      <div class="admin-dash-title">ব্যয়ের হিসাব</div>
+      <span class="admin-dash-wm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      </span>
     </a>
 
-    <a href="<?= e(base_url('admin/export.php')) ?>" class="admin-dash-tile">
+    <a href="<?= e(base_url('admin/export.php')) ?>" class="admin-dash-tile tile-emerald">
       <div class="admin-dash-tile-top">
-        <span class="admin-dash-icon teal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </span>
-        <span class="admin-dash-pill">CSV এক্সপোর্ট</span>
+        <span class="admin-dash-pill">CSV</span>
       </div>
-      <div>
-        <div class="admin-dash-title">রিপোর্ট ডাউনলোড</div>
-        <div class="admin-dash-desc">সম্পূর্ণ তালিকা এক্সেল/CSV আকারে সংরক্ষণ করুন</div>
-      </div>
+      <div class="admin-dash-title">রিপোর্ট ডাউনলোড</div>
+      <span class="admin-dash-wm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </span>
     </a>
 
-    <a href="<?= e(base_url('admin/settings.php')) ?>" class="admin-dash-tile">
+    <a href="<?= e(base_url('admin/settings.php')) ?>" class="admin-dash-tile tile-slate">
       <div class="admin-dash-tile-top">
-        <span class="admin-dash-icon slate">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </span>
         <span class="admin-dash-pill">সিস্টেম</span>
       </div>
-      <div>
-        <div class="admin-dash-title">সেটিংস ও পাসওয়ার্ড</div>
-        <div class="admin-dash-desc">পোর্টাল নাম, অটো-অ্যাপ্রুভ ও পাসওয়ার্ড পরিবর্তন</div>
-      </div>
+      <div class="admin-dash-title">সেটিংস ও পাসওয়ার্ড</div>
+      <span class="admin-dash-wm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </span>
     </a>
   </div>
 </section>

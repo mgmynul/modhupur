@@ -6,6 +6,12 @@ $adminPageSub = 'উন্নয়ন কর্মকাণ্ডের তাল�
 require_once __DIR__ . '/_header.php';
 
 $allowedStatuses = ['চলমান', 'সম্পন্ন', 'পরিকল্পিত'];
+$stageLabels = [
+    1 => '১. প্রস্তুতি ও তহবিল',
+    2 => '২. সরঞ্জাম সংগ্রহ',
+    3 => '৩. ক্যামেরা স্থাপন',
+    4 => '৪. সম্পূর্ণ চালু',
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -18,13 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $description = trim((string)($_POST['description'] ?? ''));
         $targetAmount = max(0, (float)($_POST['target_amount'] ?? 0));
         $status = in_array($_POST['status'] ?? '', $allowedStatuses, true) ? $_POST['status'] : 'চলমান';
+        $stage = max(1, min(4, (int)($_POST['implementation_stage'] ?? 1)));
 
         if ($title === '') {
             set_flash('error', 'প্রজেক্টের নাম দিন।');
         } else {
             $stmt = $pdo->prepare(
-                'INSERT INTO projects (title, short_title, category, description, target_amount, status)
-                 VALUES (:t, :st, :c, :d, :target, :s)'
+                'INSERT INTO projects (title, short_title, category, description, target_amount, status, implementation_stage)
+                 VALUES (:t, :st, :c, :d, :target, :s, :stage)'
             );
             $stmt->execute([
                 ':t' => $title,
@@ -33,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':d' => $description !== '' ? $description : null,
                 ':target' => $targetAmount,
                 ':s' => $status,
+                ':stage' => $stage,
             ]);
             set_flash('success', "নতুন প্রজেক্ট '{$title}' যুক্ত করা হয়েছে।");
         }
@@ -47,12 +55,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $description = trim((string)($_POST['description'] ?? ''));
         $targetAmount = max(0, (float)($_POST['target_amount'] ?? 0));
         $status = in_array($_POST['status'] ?? '', $allowedStatuses, true) ? $_POST['status'] : 'চলমান';
+        $stage = max(1, min(4, (int)($_POST['implementation_stage'] ?? 1)));
 
         if ($id <= 0 || $title === '') {
             set_flash('error', 'সঠিক তথ্য দিয়ে আপডেট করুন।');
         } else {
             $stmt = $pdo->prepare(
-                'UPDATE projects SET title = :t, short_title = :st, category = :c, description = :d, target_amount = :target, status = :s WHERE id = :id'
+                'UPDATE projects SET title = :t, short_title = :st, category = :c, description = :d, target_amount = :target, status = :s, implementation_stage = :stage WHERE id = :id'
             );
             $stmt->execute([
                 ':t' => $title,
@@ -61,9 +70,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':d' => $description !== '' ? $description : null,
                 ':target' => $targetAmount,
                 ':s' => $status,
+                ':stage' => $stage,
                 ':id' => $id,
             ]);
-            set_flash('success', 'প্রজেক্টের তথ্য আপডেট করা হয়েছে।');
+            set_flash('success', 'প্রজেক্টের তথ্য ও বাস্তবায়ন ধাপ আপডেট করা হয়েছে।');
+        }
+        redirect(base_url('admin/projects.php'));
+    }
+
+    if ($action === 'update_stage') {
+        $id = (int)($_POST['id'] ?? 0);
+        $stage = max(1, min(4, (int)($_POST['implementation_stage'] ?? 1)));
+        if ($id > 0) {
+            $pdo->prepare('UPDATE projects SET implementation_stage = :stage WHERE id = :id')
+                ->execute([':stage' => $stage, ':id' => $id]);
+            set_flash('success', 'বাস্তবায়ন অগ্রগতির ধাপ (' . $stageLabels[$stage] . ') আপডেট হয়েছে।');
         }
         redirect(base_url('admin/projects.php'));
     }
@@ -120,6 +141,14 @@ $projects = $pdo->query("
           <option value="সম্পন্ন">সম্পন্ন</option>
         </select>
       </div>
+      <div class="form-group">
+        <label for="proj_stage">বাস্তবায়ন ধাপ</label>
+        <select id="proj_stage" name="implementation_stage" class="select">
+          <?php foreach ($stageLabels as $stNum => $stLabel): ?>
+            <option value="<?= (int)$stNum ?>"><?= e($stLabel) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
     </div>
     <div class="form-group" style="margin-top:12px;">
       <label for="proj_desc">সংক্ষিপ্ত বিবরণ</label>
@@ -141,12 +170,14 @@ $projects = $pdo->query("
           <th>সংক্ষিপ্ত নাম</th>
           <th class="text-right">লক্ষ্যমাত্রা</th>
           <th class="text-right">সংগৃহীত (জমা)</th>
+          <th>বাস্তবায়ন ধাপ (লাইভ কন্ট্রোল)</th>
           <th class="text-center">অবস্থা</th>
           <th class="text-center">অ্যাকশন</th>
         </tr>
       </thead>
       <tbody>
         <?php foreach ($projects as $p): ?>
+          <?php $curStage = max(1, min(4, (int)($p['implementation_stage'] ?? 1))); ?>
           <tr>
             <td class="a-name">
               <strong><?= e($p['title']) ?></strong>
@@ -157,6 +188,18 @@ $projects = $pdo->query("
             <td class="a-project"><span class="short-tag"><?= e($p['short_title'] ?: $p['title']) ?></span></td>
             <td class="a-serial text-right"><?= format_taka($p['target_amount']) ?></td>
             <td class="a-amount text-right" style="color:var(--success);"><strong><?= format_taka($p['total_paid']) ?></strong></td>
+            <td class="a-project">
+              <form method="POST" style="display:flex;gap:6px;align-items:center;">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="action" value="update_stage">
+                <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
+                <select name="implementation_stage" class="select" style="padding:5px 8px;font-size:.82rem;min-width:148px;" onchange="this.form.submit()">
+                  <?php foreach ($stageLabels as $stNum => $stLabel): ?>
+                    <option value="<?= (int)$stNum ?>" <?= $curStage === $stNum ? 'selected' : '' ?>><?= e($stLabel) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </form>
+            </td>
             <td class="a-status text-center"><span class="badge badge-status"><?= e($p['status']) ?></span></td>
             <td class="a-actions text-center" style="white-space:nowrap;">
               <button
@@ -213,6 +256,14 @@ $projects = $pdo->query("
             <option value="সম্পন্ন">সম্পন্ন</option>
           </select>
         </div>
+        <div class="form-group">
+          <label for="pe_stage">বাস্তবায়ন ধাপ</label>
+          <select id="pe_stage" name="implementation_stage" class="select">
+            <?php foreach ($stageLabels as $stNum => $stLabel): ?>
+              <option value="<?= (int)$stNum ?>"><?= e($stLabel) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
       </div>
       <div class="form-group" style="margin-top:12px;">
         <label for="pe_desc">বিবরণ</label>
@@ -234,6 +285,7 @@ $projects = $pdo->query("
     document.getElementById('pe_cat').value = p.category;
     document.getElementById('pe_target').value = Math.round(parseFloat(p.target_amount || 0));
     document.getElementById('pe_status').value = p.status;
+    document.getElementById('pe_stage').value = p.implementation_stage || 1;
     document.getElementById('pe_desc').value = p.description || '';
     document.getElementById('projModal').classList.add('open');
   }

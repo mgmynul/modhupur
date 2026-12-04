@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS `projects` (
   `description` TEXT NULL,
   `target_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   `status` ENUM('চলমান', 'সম্পন্ন', 'পরিকল্পিত') NOT NULL DEFAULT 'চলমান',
+  `implementation_stage` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

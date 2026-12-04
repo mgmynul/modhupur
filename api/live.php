@@ -13,6 +13,7 @@ $projectsSql = "
     SELECT
         p.id, p.title, COALESCE(NULLIF(p.short_title, ''), p.title) AS short_title,
         p.category, p.description, p.target_amount, p.status,
+        COALESCE(p.implementation_stage, 1) AS implementation_stage,
         COALESCE(c.total_pledged, 0) AS total_pledged,
         COALESCE(c.total_paid, 0) AS total_paid,
         COALESCE(c.total_due, 0) AS total_due,
@@ -54,6 +55,7 @@ foreach ($projectsRaw as $p) {
         'paid_fmt' => format_taka($paid),
         'due_fmt' => format_taka($p['total_due']),
         'count_bn' => bn_digits($p['contributors_count']),
+        'implementation_stage' => max(1, min(4, (int)($p['implementation_stage'] ?? 1))),
     ];
 }
 

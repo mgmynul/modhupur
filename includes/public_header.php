@@ -15,7 +15,7 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
   <?= $extraHeadHtml ?? '' ?>
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=27">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=29">
 </head>
 <body>
   <div class="alpona-ribbon"></div>
@@ -45,17 +45,14 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
           </div>
           <button type="button" class="close-btn" aria-label="বন্ধ করুন" onclick="toggleMobileNav(false)">✕</button>
         </div>
-        <a href="<?= e(base_url()) ?>" class="nav-link <?= $activeNav === 'home' ? 'active' : '' ?>">হোম পেজ</a>
+        <a href="<?= e(base_url()) ?>" class="nav-link <?= $activeNav === 'home' ? 'active' : '' ?>" style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>হোম পেজ</span>
+        </a>
         <a href="<?= e(base_url('#projects')) ?>" class="nav-link">কর্মকাণ্ড</a>
         <a href="<?= e(base_url('#list')) ?>" class="nav-link">অংশগ্রহণকারী</a>
         <a href="<?= e(base_url('expenses.php')) ?>" class="nav-link <?= $activeNav === 'expenses' ? 'active' : '' ?>">ব্যয়ের হিসাব</a>
         <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid btn-sm <?= $activeNav === 'contribute' ? 'active' : '' ?>">অংশগ্রহণ করুন</a>
-        <span class="nav-divider"></span>
-        <?php if (is_admin_logged_in()): ?>
-          <a href="<?= e(base_url('admin/index.php')) ?>" class="btn btn-primary btn-sm">ড্যাশবোর্ড</a>
-        <?php else: ?>
-          <a href="<?= e(base_url('admin/login.php')) ?>" class="btn btn-outline btn-sm">অ্যাডমিন</a>
-        <?php endif; ?>
       </nav>
     </div>
   </header>

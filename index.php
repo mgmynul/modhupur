@@ -224,12 +224,23 @@ require __DIR__ . '/includes/public_header.php';
     </div>
 
     <div class="projects-grid">
+      <?php
+        $stageNames = [
+            1 => 'প্রস্তুতি ও তহবিল',
+            2 => 'সরঞ্জাম সংগ্রহ',
+            3 => 'ক্যামেরা স্থাপন',
+            4 => 'সম্পূর্ণ চালু',
+        ];
+      ?>
       <?php foreach ($projects as $proj): ?>
         <?php
           $target = (float)$proj['target_amount'];
           $pPaid = (float)$proj['total_paid'];
           $pct = $target > 0 ? min(100, ($pPaid / $target) * 100) : 0;
           $pctLabel = ($pct > 0 && $pct < 1) ? number_format($pct, 1) : (string)round($pct);
+          $implStage = max(1, min(4, (int)($proj['implementation_stage'] ?? 1)));
+          $lineWidths = [1 => 0, 2 => 25, 3 => 50, 4 => 75];
+          $stageLineWidth = $lineWidths[$implStage] ?? 0;
         ?>
         <article class="project-card" data-proj-card="<?= (int)$proj['id'] ?>">
           <div class="project-top">
@@ -237,10 +248,7 @@ require __DIR__ . '/includes/public_header.php';
               <span class="project-emblem" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
               </span>
-              <div>
-                <div class="project-cat"><?= e($proj['category']) ?></div>
-                <h3 class="project-title"><?= e($proj['title']) ?></h3>
-              </div>
+              <h3 class="project-title"><?= e($proj['title']) ?></h3>
             </div>
             <span class="project-status-live"><span class="project-status-dot"></span><?= e($proj['status']) ?></span>
           </div>
@@ -266,18 +274,23 @@ require __DIR__ . '/includes/public_header.php';
             </div>
 
             <div class="project-milestones">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.86rem;margin-bottom:7px;color:var(--muted);">
-                <span>প্রজেক্ট বাস্তবায়ন অগ্রগতি</span>
-                <strong style="color:#0f766e;"><span class="proj-pct-val" data-count-to="<?= (float)$pct ?>" data-decimals="<?= ($pct > 0 && $pct < 1) ? 1 : 0 ?>"><?= bn_digits($pctLabel) ?></span>% সম্পন্ন</strong>
+              <div class="milestone-head">
+                <strong style="font-size:.92rem;color:var(--text);">প্রজেক্ট বাস্তবায়ন অগ্রগতি</strong>
+                <span class="milestone-stage-pill js-stage-pill">ধাপ <?= bn_digits($implStage) ?>/৪ · <?= e($stageNames[$implStage]) ?></span>
               </div>
-              <div class="progress-track" style="height:11px;background:rgba(15,23,42,0.09);">
-                <div class="progress-fill proj-progress-fill js-sweep-bar" data-target-width="<?= $pct > 0 ? max(1.8, round($pct, 2)) : 0 ?>" style="width: 0%;"></div>
-              </div>
-              <div class="milestone-steps">
-                <div class="milestone-step reached"><span class="m-dot"></span>প্রস্তুতি ও তহবিল</div>
-                <div class="milestone-step <?= $pct >= 35 ? 'reached' : '' ?>"><span class="m-dot"></span>সরঞ্জাম সংগ্রহ</div>
-                <div class="milestone-step <?= $pct >= 70 ? 'reached' : '' ?>"><span class="m-dot"></span>ক্যামেরা স্থাপন</div>
-                <div class="milestone-step <?= $pct >= 100 ? 'reached' : '' ?>"><span class="m-dot"></span>সম্পূর্ণ চালু</div>
+
+              <div class="milestone-stepper">
+                <div class="milestone-line-bg"></div>
+                <div class="milestone-line-fill js-stage-line" style="width:<?= (int)$stageLineWidth ?>%;"></div>
+                <?php foreach ($stageNames as $stNum => $stTitle): ?>
+                  <?php
+                    $stepCls = $stNum < $implStage ? 'done' : ($stNum === $implStage ? 'current' : '');
+                  ?>
+                  <div class="milestone-step <?= $stepCls ?>" data-stage-num="<?= (int)$stNum ?>">
+                    <span class="m-node"><?= $stNum < $implStage ? '✓' : bn_digits($stNum) ?></span>
+                    <span><?= e($stTitle) ?></span>
+                  </div>
+                <?php endforeach; ?>
               </div>
             </div>
 
@@ -668,14 +681,30 @@ require __DIR__ . '/includes/public_header.php';
       document.getElementById('pillPaid').textContent = `জমা (${s.paid_count_bn})`;
       document.getElementById('pillDue').textContent = `বকেয়া (${s.due_count_bn})`;
 
+      const stageNamesMap = {1: 'প্রস্তুতি ও তহবিল', 2: 'সরঞ্জাম সংগ্রহ', 3: 'ক্যামেরা স্থাপন', 4: 'সম্পূর্ণ চালু'};
+      const stageWidthsMap = {1: '0%', 2: '25%', 3: '50%', 4: '75%'};
       data.projects.forEach(p => {
         const card = document.querySelector(`[data-proj-card="${p.id}"]`);
         if (card) {
           animateCounter(card.querySelector('.proj-paid-val'), p.paid, ' ৳', 0, 750);
           animateCounter(card.querySelector('.proj-pct-val'), p.pct, '', p.pct_decimals, 750);
           const pBar = card.querySelector('.proj-progress-fill');
-          pBar.dataset.targetWidth = String(p.pct_width);
-          pBar.style.width = `${p.pct_width}%`;
+          if (pBar) {
+            pBar.dataset.targetWidth = String(p.pct_width);
+            pBar.style.width = `${p.pct_width}%`;
+          }
+          const st = Math.max(1, Math.min(4, parseInt(p.implementation_stage || 1, 10)));
+          const stPill = card.querySelector('.js-stage-pill');
+          if (stPill) stPill.textContent = `ধাপ ${toBn(st)}/৪ · ${stageNamesMap[st] || ''}`;
+          const stLine = card.querySelector('.js-stage-line');
+          if (stLine) stLine.style.width = stageWidthsMap[st] || '0%';
+          card.querySelectorAll('.milestone-step[data-stage-num]').forEach(stepEl => {
+            const num = parseInt(stepEl.dataset.stageNum || '1', 10);
+            stepEl.classList.toggle('done', num < st);
+            stepEl.classList.toggle('current', num === st);
+            const node = stepEl.querySelector('.m-node');
+            if (node) node.textContent = num < st ? '✓' : toBn(num);
+          });
         }
       });
 

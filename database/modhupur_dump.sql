@@ -1,6 +1,6 @@
 -- MySQL dump 10.13  Distrib 8.4.3, for Win64 (x86_64)
 --
--- Host: 127.0.0.1    Database: modhupur_db
+-- Host: localhost    Database: modhupur_db
 -- ------------------------------------------------------
 -- Server version	8.4.3
 
@@ -70,7 +70,7 @@ CREATE TABLE `bkash_transactions` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_payment_id` (`payment_id`),
   KEY `idx_invoice` (`invoice_number`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -79,7 +79,7 @@ CREATE TABLE `bkash_transactions` (
 
 LOCK TABLES `bkash_transactions` WRITE;
 /*!40000 ALTER TABLE `bkash_transactions` DISABLE KEYS */;
-INSERT INTO `bkash_transactions` VALUES (1,'TR0011Xjp15Qg1796377898943','MD_1796377897_7534',1,'Mynul','01709095666',100.00,NULL,NULL,NULL,'Initiated',NULL,NULL,NULL,'2026-12-04 09:51:38','2026-12-04 09:51:38');
+INSERT INTO `bkash_transactions` VALUES (1,'TR0011Xjp15Qg1796377898943','MD_1796377897_7534',1,'Mynul','01709095666',100.00,NULL,NULL,NULL,'Initiated',NULL,NULL,NULL,'2026-12-04 09:51:38','2026-12-04 09:51:38'),(2,'TR0011udNUAQT1796399631133','MD_1796399630_1168',1,'Mynul','01716879925',500.00,NULL,NULL,NULL,'Initiated',NULL,NULL,NULL,'2026-12-04 15:53:51','2026-12-04 15:53:51'),(3,'TR0011EP8xoMB1796399884272','MD_1796399883_9113',1,'Mynul','01716879925',500.00,NULL,NULL,NULL,'Initiated',NULL,NULL,NULL,'2026-12-04 15:58:04','2026-12-04 15:58:04');
 /*!40000 ALTER TABLE `bkash_transactions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -109,7 +109,7 @@ CREATE TABLE `contributions` (
   PRIMARY KEY (`id`),
   KEY `idx_project_status` (`project_id`,`status`),
   CONSTRAINT `fk_contributions_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -167,6 +167,7 @@ CREATE TABLE `projects` (
   `description` text COLLATE utf8mb4_unicode_ci,
   `target_amount` decimal(12,2) NOT NULL DEFAULT '0.00',
   `status` enum('চলমান','সম্পন্ন','পরিকল্পিত') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'চলমান',
+  `implementation_stage` tinyint unsigned NOT NULL DEFAULT '1',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -178,7 +179,7 @@ CREATE TABLE `projects` (
 
 LOCK TABLES `projects` WRITE;
 /*!40000 ALTER TABLE `projects` DISABLE KEYS */;
-INSERT INTO `projects` VALUES (1,'রাস্তায় সিসি ক্যামেরা স্থাপন প্রকল্প','সিসি ক্যামেরা','নিরাপত্তা ও সিসি ক্যামেরা','মধুপুর দক্ষিণপাড়া, পাবনা এলাকার গুরুত্বপূর্ণ রাস্তা ও মোড়গুলোতে সিসি ক্যামেরা স্থাপন এবং রক্ষণাবেক্ষণ কার্যক্রম।',250000.00,'চলমান','2026-12-04 09:01:14');
+INSERT INTO `projects` VALUES (1,'রাস্তায় সিসি ক্যামেরা স্থাপন প্রকল্প','সিসি ক্যামেরা','নিরাপত্তা ও সিসি ক্যামেরা','মধুপুর দক্ষিণপাড়া, পাবনা এলাকার গুরুত্বপূর্ণ রাস্তা ও মোড়গুলোতে সিসি ক্যামেরা স্থাপন এবং রক্ষণাবেক্ষণ কার্যক্রম।',30000.00,'চলমান',1,'2026-12-04 09:01:14');
 /*!40000 ALTER TABLE `projects` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -216,4 +217,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-04 21:32:51
+-- Dump completed on 2026-12-04 22:24:23
