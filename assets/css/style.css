@@ -2181,34 +2181,34 @@ tbody tr.clickable-row {
 .row-paid {
   background: linear-gradient(
     110deg,
-    rgba(209, 250, 229, 0.72) 0%,
-    rgba(167, 243, 208, 0.56) 38%,
-    rgba(240, 253, 244, 0.92) 50%,
-    rgba(167, 243, 208, 0.56) 62%,
-    rgba(209, 250, 229, 0.72) 100%
+    rgba(236, 253, 245, 0.45) 0%,
+    rgba(209, 250, 229, 0.34) 38%,
+    rgba(255, 255, 255, 0.90) 50%,
+    rgba(209, 250, 229, 0.34) 62%,
+    rgba(236, 253, 245, 0.45) 100%
   );
   background-size: 240% 100%;
   animation: paidRowSheen 5.6s ease-in-out infinite;
-  box-shadow: inset 3.5px 0 0 rgba(5, 150, 105, 0.78);
+  box-shadow: inset 3px 0 0 rgba(5, 150, 105, 0.62);
 }
 
 tbody tr.row-paid:nth-child(even) {
   background: linear-gradient(
     110deg,
-    rgba(220, 252, 231, 0.55) 0%,
-    rgba(187, 247, 208, 0.40) 38%,
-    rgba(248, 254, 250, 0.95) 50%,
-    rgba(187, 247, 208, 0.40) 62%,
-    rgba(220, 252, 231, 0.55) 100%
+    rgba(240, 253, 244, 0.32) 0%,
+    rgba(220, 252, 231, 0.22) 38%,
+    rgba(255, 255, 255, 0.94) 50%,
+    rgba(220, 252, 231, 0.22) 62%,
+    rgba(240, 253, 244, 0.32) 100%
   );
   background-size: 240% 100%;
   animation-delay: -2.8s;
-  box-shadow: inset 3.5px 0 0 rgba(13, 148, 136, 0.65);
+  box-shadow: inset 3px 0 0 rgba(13, 148, 136, 0.48);
 }
 
 .row-paid td {
-  border-top: 1px solid rgba(5, 150, 105, 0.28) !important;
-  border-bottom: 1.5px solid rgba(5, 150, 105, 0.36) !important;
+  border-top: 1px solid rgba(5, 150, 105, 0.24) !important;
+  border-bottom: 1.5px solid rgba(5, 150, 105, 0.34) !important;
 }
 
 @keyframes paidRowSheen {
@@ -2579,34 +2579,34 @@ tbody tr.row-paid:nth-child(even) {
 .row-paid {
   background: linear-gradient(
     110deg,
-    rgba(209, 250, 229, 0.72) 0%,
-    rgba(167, 243, 208, 0.56) 38%,
-    rgba(240, 253, 244, 0.92) 50%,
-    rgba(167, 243, 208, 0.56) 62%,
-    rgba(209, 250, 229, 0.72) 100%
+    rgba(236, 253, 245, 0.45) 0%,
+    rgba(209, 250, 229, 0.34) 38%,
+    rgba(255, 255, 255, 0.90) 50%,
+    rgba(209, 250, 229, 0.34) 62%,
+    rgba(236, 253, 245, 0.45) 100%
   );
   background-size: 240% 100%;
   animation: paidRowSheen 5.6s ease-in-out infinite;
-  box-shadow: inset 3.5px 0 0 rgba(5, 150, 105, 0.78);
+  box-shadow: inset 3px 0 0 rgba(5, 150, 105, 0.62);
 }
 
 tbody tr.row-paid:nth-child(even) {
   background: linear-gradient(
     110deg,
-    rgba(220, 252, 231, 0.55) 0%,
-    rgba(187, 247, 208, 0.40) 38%,
-    rgba(248, 254, 250, 0.95) 50%,
-    rgba(187, 247, 208, 0.40) 62%,
-    rgba(220, 252, 231, 0.55) 100%
+    rgba(240, 253, 244, 0.32) 0%,
+    rgba(220, 252, 231, 0.22) 38%,
+    rgba(255, 255, 255, 0.94) 50%,
+    rgba(220, 252, 231, 0.22) 62%,
+    rgba(240, 253, 244, 0.32) 100%
   );
   background-size: 240% 100%;
   animation-delay: -2.8s;
-  box-shadow: inset 3.5px 0 0 rgba(13, 148, 136, 0.65);
+  box-shadow: inset 3px 0 0 rgba(13, 148, 136, 0.48);
 }
 
 .row-paid td {
-  border-top: 1px solid rgba(5, 150, 105, 0.28) !important;
-  border-bottom: 1.5px solid rgba(5, 150, 105, 0.36) !important;
+  border-top: 1px solid rgba(5, 150, 105, 0.24) !important;
+  border-bottom: 1.5px solid rgba(5, 150, 105, 0.34) !important;
 }
 
 @keyframes paidRowSheen {
@@ -2806,34 +2806,34 @@ tbody tr.row-paid:nth-child(even) {
 .row-paid {
   background: linear-gradient(
     110deg,
-    rgba(209, 250, 229, 0.72) 0%,
-    rgba(167, 243, 208, 0.56) 38%,
-    rgba(240, 253, 244, 0.92) 50%,
-    rgba(167, 243, 208, 0.56) 62%,
-    rgba(209, 250, 229, 0.72) 100%
+    rgba(236, 253, 245, 0.45) 0%,
+    rgba(209, 250, 229, 0.34) 38%,
+    rgba(255, 255, 255, 0.90) 50%,
+    rgba(209, 250, 229, 0.34) 62%,
+    rgba(236, 253, 245, 0.45) 100%
   );
   background-size: 240% 100%;
   animation: paidRowSheen 5.6s ease-in-out infinite;
-  box-shadow: inset 3.5px 0 0 rgba(5, 150, 105, 0.78);
+  box-shadow: inset 3px 0 0 rgba(5, 150, 105, 0.62);
 }
 
 tbody tr.row-paid:nth-child(even) {
   background: linear-gradient(
     110deg,
-    rgba(220, 252, 231, 0.55) 0%,
-    rgba(187, 247, 208, 0.40) 38%,
-    rgba(248, 254, 250, 0.95) 50%,
-    rgba(187, 247, 208, 0.40) 62%,
-    rgba(220, 252, 231, 0.55) 100%
+    rgba(240, 253, 244, 0.32) 0%,
+    rgba(220, 252, 231, 0.22) 38%,
+    rgba(255, 255, 255, 0.94) 50%,
+    rgba(220, 252, 231, 0.22) 62%,
+    rgba(240, 253, 244, 0.32) 100%
   );
   background-size: 240% 100%;
   animation-delay: -2.8s;
-  box-shadow: inset 3.5px 0 0 rgba(13, 148, 136, 0.65);
+  box-shadow: inset 3px 0 0 rgba(13, 148, 136, 0.48);
 }
 
 .row-paid td {
-  border-top: 1px solid rgba(5, 150, 105, 0.28) !important;
-  border-bottom: 1.5px solid rgba(5, 150, 105, 0.36) !important;
+  border-top: 1px solid rgba(5, 150, 105, 0.24) !important;
+  border-bottom: 1.5px solid rgba(5, 150, 105, 0.34) !important;
 }
 
 @keyframes paidRowSheen {
