@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/functions.php';
+
+header('Content-Type: application/json; charset=UTF-8');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+
+$pdo = get_pdo();
+
+$projectsSql = "
+    SELECT
+        p.id, p.title, COALESCE(NULLIF(p.short_title, ''), p.title) AS short_title,
+        p.category, p.description, p.target_amount, p.status,
+        COALESCE(c.total_pledged, 0) AS total_pledged,
+        COALESCE(c.total_paid, 0) AS total_paid,
+        COALESCE(c.total_due, 0) AS total_due,
+        COALESCE(c.contributors_count, 0) AS contributors_count
+    FROM projects p
+    LEFT JOIN (
+        SELECT
+            project_id,
+            SUM(amount) AS total_pledged,
+            SUM(CASE WHEN status = 'জমা' THEN amount ELSE 0 END) AS total_paid,
+            SUM(CASE WHEN status = 'বকেয়া' THEN amount ELSE 0 END) AS total_due,
+            COUNT(*) AS contributors_count
+        FROM contributions
+        WHERE approval_status = 'অনুমোদিত'
+        GROUP BY project_id
+    ) c ON c.project_id = p.id
+    ORDER BY p.id ASC
+";
+$projectsRaw = $pdo->query($projectsSql)->fetchAll();
+
+$projects = [];
+foreach ($projectsRaw as $p) {
+    $target = (float)$p['target_amount'];
+    $paid = (float)$p['total_paid'];
+    $pct = $target > 0 ? min(100, ($paid / $target) * 100) : 0;
+    $pctLabel = ($pct > 0 && $pct < 1) ? number_format($pct, 1) : (string)round($pct);
+    $projects[] = [
+        'id' => (int)$p['id'],
+        'title' => $p['title'],
+        'short_title' => $p['short_title'],
+        'pct_width' => $pct > 0 ? max(1.5, round($pct, 2)) : 0,
+        'pct_label' => bn_digits($pctLabel),
+        'target_fmt' => format_taka($target),
+        'paid_fmt' => format_taka($paid),
+        'due_fmt' => format_taka($p['total_due']),
+        'count_bn' => bn_digits($p['contributors_count']),
+    ];
+}
+
+$summary = $pdo->query("
+    SELECT
+        COUNT(*) AS total_count,
+        SUM(CASE WHEN status = 'জমা' THEN 1 ELSE 0 END) AS paid_count,
+        SUM(CASE WHEN status = 'বকেয়া' THEN 1 ELSE 0 END) AS due_count,
+        COALESCE(SUM(amount), 0) AS total_pledged,
+        COALESCE(SUM(CASE WHEN status = 'জমা' THEN amount ELSE 0 END), 0) AS total_paid,
+        COALESCE(SUM(CASE WHEN status = 'বকেয়া' THEN amount ELSE 0 END), 0) AS total_due
+    FROM contributions
+    WHERE approval_status = 'অনুমোদিত'
+")->fetch() ?: [];
+
+$totalExpense = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM expenses")->fetchColumn();
+$totalPaid = (float)($summary['total_paid'] ?? 0);
+$totalDue = (float)($summary['total_due'] ?? 0);
+$totalPledged = (float)($summary['total_pledged'] ?? 0);
+$netBalance = $totalPaid - $totalExpense;
+$totalCount = (int)($summary['total_count'] ?? 0);
+$paidCount = (int)($summary['paid_count'] ?? 0);
+$dueCount = (int)($summary['due_count'] ?? 0);
+
+$rows = $pdo->query("
+    SELECT
+        c.id, c.project_id, c.serial_no, c.member_name, c.amount, c.status, c.paid_date,
+        COALESCE(NULLIF(p.short_title, ''), p.title) AS project_short
+    FROM contributions c
+    INNER JOIN projects p ON p.id = c.project_id
+    WHERE c.approval_status = 'অনুমোদিত'
+    ORDER BY c.serial_no ASC, c.id ASC
+")->fetchAll();
+
+$items = [];
+foreach ($rows as $idx => $r) {
+    $serial = (int)$r['serial_no'] > 0 ? (int)$r['serial_no'] : ($idx + 1);
+    $items[] = [
+        'id' => (int)$r['id'],
+        'project_id' => (int)$r['project_id'],
+        'project_short' => $r['project_short'],
+        'serial_bn' => bn_digits($serial),
+        'name' => $r['member_name'],
+        'name_lower' => mb_strtolower($r['member_name'], 'UTF-8'),
+        'amount' => (float)$r['amount'],
+        'amount_fmt' => format_taka($r['amount']),
+        'status' => $r['status'],
+        'date_bn' => format_bn_date($r['paid_date']),
+    ];
+}
+
+$payload = [
+    'summary' => [
+        'total_count' => $totalCount,
+        'total_count_bn' => bn_digits($totalCount),
+        'paid_count_bn' => bn_digits($paidCount),
+        'due_count_bn' => bn_digits($dueCount),
+        'total_pledged_fmt' => format_taka($totalPledged),
+        'total_paid_fmt' => format_taka($totalPaid),
+        'total_due_fmt' => format_taka($totalDue),
+        'total_expense_fmt' => format_taka($totalExpense),
+        'net_balance_fmt' => format_taka($netBalance),
+    ],
+    'projects' => $projects,
+    'items' => $items,
+];
+
+$payload['version'] = md5(json_encode($payload, JSON_UNESCAPED_UNICODE));
+echo json_encode($payload, JSON_UNESCAPED_UNICODE);

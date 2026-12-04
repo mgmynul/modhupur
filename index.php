@@ -1,0 +1,581 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/auth.php';
+
+$pdo = get_pdo();
+$settings = get_site_settings($pdo);
+
+$projectsSql = "
+    SELECT
+        p.*,
+        COALESCE(c.total_paid, 0) AS total_paid
+    FROM projects p
+    LEFT JOIN (
+        SELECT
+            project_id,
+            SUM(CASE WHEN status = 'জমা' THEN amount ELSE 0 END) AS total_paid
+        FROM contributions
+        WHERE approval_status = 'অনুমোদিত'
+        GROUP BY project_id
+    ) c ON c.project_id = p.id
+    ORDER BY p.id ASC
+";
+$projects = $pdo->query($projectsSql)->fetchAll();
+
+$summary = $pdo->query("
+    SELECT
+        COUNT(*) AS total_count,
+        SUM(CASE WHEN status = 'জমা' THEN 1 ELSE 0 END) AS paid_count,
+        SUM(CASE WHEN status = 'বকেয়া' THEN 1 ELSE 0 END) AS due_count,
+        COALESCE(SUM(amount), 0) AS total_pledged,
+        COALESCE(SUM(CASE WHEN status = 'জমা' THEN amount ELSE 0 END), 0) AS total_paid,
+        COALESCE(SUM(CASE WHEN status = 'বকেয়া' THEN amount ELSE 0 END), 0) AS total_due
+    FROM contributions
+    WHERE approval_status = 'অনুমোদিত'
+")->fetch() ?: [];
+
+$totalExpense = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM expenses")->fetchColumn();
+$totalPaid = (float)($summary['total_paid'] ?? 0);
+$totalDue = (float)($summary['total_due'] ?? 0);
+$totalPledged = (float)($summary['total_pledged'] ?? 0);
+$netBalance = $totalPaid - $totalExpense;
+$totalCount = (int)($summary['total_count'] ?? 0);
+$paidCount = (int)($summary['paid_count'] ?? 0);
+$dueCount = (int)($summary['due_count'] ?? 0);
+
+$totalTarget = 0.0;
+foreach ($projects as $pr) {
+    $totalTarget += (float)$pr['target_amount'];
+}
+$heroPct = $totalTarget > 0 ? min(100, ($totalPaid / $totalTarget) * 100) : 0;
+$heroPctLabel = ($heroPct > 0 && $heroPct < 1) ? number_format($heroPct, 1) : (string)round($heroPct);
+
+$contributions = $pdo->query("
+    SELECT
+        c.id, c.project_id, c.serial_no, c.member_name, c.amount, c.status, c.paid_date,
+        COALESCE(NULLIF(p.short_title, ''), p.title) AS project_short
+    FROM contributions c
+    INNER JOIN projects p ON p.id = c.project_id
+    WHERE c.approval_status = 'অনুমোদিত'
+    ORDER BY c.serial_no ASC, c.id ASC
+")->fetchAll();
+
+$ogVersion = md5($totalPaid . '|' . $totalPledged . '|' . $totalDue . '|' . $totalCount);
+$ogTitle = 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল: সর্বশেষ অবস্থা';
+$ogDesc = sprintf(
+    'মোট তালিকাভুক্ত: %s | মোট জমা: %s | মোট বকেয়া: %s | অংশগ্রহণকারী: %s জন',
+    format_taka($totalPledged),
+    format_taka($totalPaid),
+    format_taka($totalDue),
+    bn_digits($totalCount)
+);
+
+$extraHeadHtml = '
+  <meta name="description" content="' . e($ogDesc) . '">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="' . e($ogTitle) . '">
+  <meta property="og:description" content="' . e($ogDesc) . '">
+  <meta property="og:url" content="' . e(absolute_url()) . '">
+  <meta property="og:image" content="' . e(absolute_url('og-image.php?v=' . $ogVersion)) . '">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="' . e($ogTitle) . '">
+  <meta name="twitter:description" content="' . e($ogDesc) . '">
+  <meta name="twitter:image" content="' . e(absolute_url('og-image.php?v=' . $ogVersion)) . '">
+';
+
+$pageTitle = $settings['site_title'];
+$activeNav = 'home';
+require __DIR__ . '/includes/public_header.php';
+?>
+
+<section class="hero">
+  <div class="hero-pattern"></div>
+  <svg class="hero-ornament" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="90" stroke="white" stroke-width="1.5" stroke-dasharray="6 6"/>
+    <circle cx="100" cy="100" r="68" stroke="white" stroke-width="1.5"/>
+    <circle cx="100" cy="100" r="42" stroke="white" stroke-width="1.5"/>
+    <path d="M100 10 L118 82 L190 100 L118 118 L100 190 L82 118 L10 100 L82 82 Z" stroke="white" stroke-width="1.5"/>
+    <path d="M36 36 L94 86 L164 36 L114 94 L164 164 L106 114 L36 164 L86 106 Z" stroke="white" stroke-width="1.2"/>
+    <circle cx="100" cy="100" r="10" fill="white"/>
+  </svg>
+  <div class="container hero-layout">
+    <div>
+      <h1><?= e($settings['site_title']) ?></h1>
+      <p><?= e($settings['site_subtitle']) ?></p>
+      <div class="hero-actions">
+        <a href="#list" class="btn btn-light">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          তালিকা দেখুন
+        </a>
+        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid">অনলাইনে অংশগ্রহণ করুন</a>
+        <a href="<?= e(base_url('expenses.php')) ?>" class="btn btn-glass">ব্যয়ের হিসাব</a>
+      </div>
+    </div>
+
+    <div class="hero-spotlight <?= $heroPct < 25 ? 'is-warning' : '' ?>" id="heroSpotlight">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+        <span class="hero-spotlight-label" style="margin-bottom:0;">সর্বমোট তালিকাভুক্ত তহবিল</span>
+        <span class="live-pill" id="heroLivePill"><span class="live-dot"></span><?= $heroPct < 25 ? 'সংগ্রহ কম · লাইভ' : 'লাইভ' ?></span>
+      </div>
+      <div class="hero-spotlight-amount" id="heroTotalPledged"><?= format_taka($totalPledged) ?></div>
+      <div style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:.86rem;color:#475569;margin-bottom:5px;">
+          <span>লক্ষ্যমাত্রা অগ্রগতি</span>
+          <strong id="heroTargetText" style="color:#0f172a;"><?= bn_digits($heroPctLabel) ?>% / <?= format_taka($totalTarget) ?></strong>
+        </div>
+        <div class="progress-track" style="height:9px;background:rgba(15,23,42,0.1);">
+          <div class="progress-fill" id="heroProgressFill" style="width:<?= $heroPct > 0 ? max(1.5, round($heroPct, 2)) : 0 ?>%;<?= $heroPct < 25 ? 'background:linear-gradient(90deg,#f59e0b,#ef4444);' : '' ?>"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="summary" class="stats-section">
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card paid">
+        <div class="kpi-top">
+          <span class="kpi-label">মোট সংগৃহীত (জমা)</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiTotalPaid"><?= format_taka($totalPaid) ?></div>
+        <div class="kpi-meta" id="kpiPaidMeta"><?= bn_digits($paidCount) ?> জন জমা দিয়েছেন</div>
+      </div>
+
+      <div class="kpi-card due">
+        <div class="kpi-top">
+          <span class="kpi-label">মোট বকেয়া</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiTotalDue"><?= format_taka($totalDue) ?></div>
+        <div class="kpi-meta" id="kpiDueMeta"><?= bn_digits($dueCount) ?> জনের বকেয়া</div>
+      </div>
+
+      <div class="kpi-card balance">
+        <div class="kpi-top">
+          <span class="kpi-label">বর্তমান ব্যালেন্স</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiNetBalance"><?= format_taka($netBalance) ?></div>
+        <div class="kpi-meta" id="kpiExpenseMeta">মোট ব্যয়: <?= format_taka($totalExpense) ?></div>
+      </div>
+
+      <div class="kpi-card total">
+        <div class="kpi-top">
+          <span class="kpi-label">অংশগ্রহণকারী</span>
+          <span class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiTotalCount"><?= bn_digits($totalCount) ?> জন</div>
+        <div class="kpi-meta">সর্বমোট তালিকাভুক্ত</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="alpona-divider">
+  <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16 Z" stroke="#0d9488" stroke-width="1.6" fill="#ccfbf1"/>
+    <circle cx="20" cy="20" r="3.5" fill="#e11d48"/>
+  </svg>
+</div>
+
+<section id="projects" class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title"><span class="section-title-accent"></span>এলাকার উন্নয়ন কর্মকাণ্ড ও প্রজেক্টসমূহ</h2>
+        <p class="section-sub">প্রজেক্টের লক্ষ্যমাত্রা ও অংশগ্রহণের বিবরণ</p>
+      </div>
+    </div>
+
+    <div class="projects-grid">
+      <?php foreach ($projects as $proj): ?>
+        <?php
+          $target = (float)$proj['target_amount'];
+          $pPaid = (float)$proj['total_paid'];
+          $pct = $target > 0 ? min(100, ($pPaid / $target) * 100) : 0;
+          $pctLabel = ($pct > 0 && $pct < 1) ? number_format($pct, 1) : (string)round($pct);
+        ?>
+        <article class="project-card" data-proj-card="<?= (int)$proj['id'] ?>">
+          <div class="project-top">
+            <div>
+              <div class="project-cat"><?= e($proj['category']) ?></div>
+              <h3 class="project-title"><?= e($proj['title']) ?></h3>
+            </div>
+            <span class="badge badge-status"><?= e($proj['status']) ?></span>
+          </div>
+          <?php if (!empty($proj['description'])): ?>
+            <p class="project-desc"><?= e($proj['description']) ?></p>
+          <?php endif; ?>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:6px;color:var(--muted);">
+              <span>সংগ্রহ: <strong class="proj-paid-val" style="color:var(--success);"><?= format_taka($pPaid) ?></strong></span>
+              <strong style="color:var(--text);"><span class="proj-pct-val"><?= bn_digits($pctLabel) ?></span>% <span style="font-weight:400;color:var(--muted);">/ লক্ষ্য: <?= format_taka($target) ?></span></strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill proj-progress-fill" style="width: <?= $pct > 0 ? max(1.5, round($pct, 2)) : 0 ?>%;"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="filterByProject('<?= (int)$proj['id'] ?>')">
+              তালিকা দেখুন →
+            </button>
+            <a href="<?= e(base_url('contribute.php?project=' . (int)$proj['id'])) ?>" class="btn btn-outline btn-sm">অংশগ্রহণ করুন</a>
+          </div>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section id="list" class="section">
+  <div class="container">
+    <div class="card">
+      <div class="print-only" style="margin-bottom:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;">
+        <h2 style="margin:0;font-size:17pt;"><?= e($settings['site_title']) ?></h2>
+        <div style="font-size:10pt;color:#334155;margin-top:2px;"><?= e($settings['site_subtitle']) ?></div>
+        <div style="font-size:10pt;margin-top:6px;">
+          তারিখ: <strong><?= e(format_bn_date(date('Y-m-d'))) ?></strong> |
+          মোট তালিকাভুক্ত: <strong><?= format_taka($totalPledged) ?></strong> |
+          মোট জমা: <strong><?= format_taka($totalPaid) ?></strong> |
+          মোট বকেয়া: <strong><?= format_taka($totalDue) ?></strong> |
+          অংশগ্রহণকারী: <strong><?= bn_digits($totalCount) ?> জন</strong>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-bottom:14px;">
+        <div>
+          <h2 class="section-title"><span class="section-title-accent"></span>অংশগ্রহণকারী ও বকেয়ার তালিকা</h2>
+          <p class="section-sub" id="filterSummaryText">
+            দেখানো হচ্ছে: <?= bn_digits(min(20, $totalCount)) ?> / <?= bn_digits($totalCount) ?> জন
+          </p>
+        </div>
+        <div class="search-box">
+          <div class="input-icon-wrap" style="width:210px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" class="input" placeholder="নাম দিয়ে খুঁজুন...">
+          </div>
+          <select id="projectFilter" class="select" style="width:170px;">
+            <option value="all">সকল কর্মকাণ্ড</option>
+            <?php foreach ($projects as $proj): ?>
+              <option value="<?= (int)$proj['id'] ?>"><?= e($proj['short_title'] ?: $proj['title']) ?></option>
+            <?php endforeach; ?>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm no-print" onclick="printA4List()" title="এ-ফোর (A4) কাগজে প্রিন্ট বা পিডিএফ সেভ করুন">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            প্রিন্ট / PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="segmented-control">
+          <button type="button" class="pill-btn active" data-status="all" id="pillAll">সবাই (<?= bn_digits($totalCount) ?>)</button>
+          <button type="button" class="pill-btn" data-status="জমা" id="pillPaid">জমা (<?= bn_digits($paidCount) ?>)</button>
+          <button type="button" class="pill-btn" data-status="বকেয়া" id="pillDue">বকেয়া (<?= bn_digits($dueCount) ?>)</button>
+        </div>
+        <div style="font-size:.92rem;color:var(--muted);" id="filteredTotals">
+          ফিল্টারকৃত মোট: <strong style="color:var(--text);"><?= format_taka($totalPledged) ?></strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="mobile-cards-table">
+          <thead>
+            <tr>
+              <th class="text-center" style="width:70px;">ক্রমিক</th>
+              <th>নাম</th>
+              <th>কর্মকাণ্ড</th>
+              <th class="text-right">টাকার পরিমাণ</th>
+              <th class="text-center" style="width:110px;">অবস্থা</th>
+              <th>তারিখ</th>
+            </tr>
+          </thead>
+          <tbody id="contribTableBody">
+            <?php if (empty($contributions)): ?>
+              <tr>
+                <td colspan="6" class="col-empty" style="padding:28px;color:var(--muted);">এখনো কোনো এন্ট্রি যুক্ত করা হয়নি।</td>
+              </tr>
+            <?php else: ?>
+              <?php foreach ($contributions as $idx => $row): ?>
+                <?php
+                  $isPaid = $row['status'] === 'জমা';
+                  $displaySerial = $row['serial_no'] > 0 ? $row['serial_no'] : ($idx + 1);
+                  $bnDate = format_bn_date($row['paid_date']);
+                ?>
+                <tr
+                  class="clickable-row print-match"
+                  data-name="<?= e(mb_strtolower($row['member_name'], 'UTF-8')) ?>"
+                  data-status="<?= e($row['status']) ?>"
+                  data-project="<?= (int)$row['project_id'] ?>"
+                  data-amount="<?= (float)$row['amount'] ?>"
+                  data-detail='<?= e(json_encode([
+                      'serial' => bn_digits($displaySerial),
+                      'name' => $row['member_name'],
+                      'project' => $row['project_short'],
+                      'amount' => format_taka($row['amount']),
+                      'status' => $row['status'],
+                      'paid_date' => $bnDate,
+                  ], JSON_UNESCAPED_UNICODE)) ?>'
+                >
+                  <td class="col-serial text-center" style="color:var(--muted);font-weight:700;"><?= bn_digits($displaySerial) ?></td>
+                  <td class="col-name">
+                    <span class="mobile-only" style="color:var(--muted);font-weight:700;"><?= bn_digits($displaySerial) ?>. </span>
+                    <strong><?= e($row['member_name']) ?></strong>
+                  </td>
+                  <td class="col-project">
+                    <span class="short-tag"><?= e($row['project_short']) ?></span>
+                  </td>
+                  <td class="col-amount text-right"><strong><?= format_taka($row['amount']) ?></strong></td>
+                  <td class="col-mobile-meta">
+                    <?= e($row['project_short']) ?><?= $bnDate !== '—' ? ' · ' . e($bnDate) : '' ?>
+                  </td>
+                  <td class="col-status text-center">
+                    <span class="badge <?= $isPaid ? 'badge-paid' : 'badge-due' ?>"><?= e($row['status']) ?></span>
+                  </td>
+                  <td class="col-date" style="color:var(--muted);font-size:.86rem;">
+                    <?= e($bnDate) ?>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            <?php endif; ?>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="loadMoreWrap" class="load-more-wrap" style="display:none;">
+        <button type="button" id="loadMoreBtn" class="btn btn-outline">আরও দেখুন</button>
+      </div>
+
+      <div class="print-only" style="margin-top:16px;font-size:9pt;color:#475569;display:flex;justify-content:space-between;">
+        <span><?= e($settings['site_title']) ?></span>
+        <span>ডেভেলপার: MG Mynul (facebook.com/mgmynul)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>অংশগ্রহণকারীর বিস্তারিত তথ্য</h3>
+      <button type="button" class="close-btn" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div id="modalBody" class="detail-list"></div>
+  </div>
+</div>
+
+<script>
+  const PAGE_SIZE = 20;
+  let visibleLimit = PAGE_SIZE;
+  let currentVersion = '';
+  const LIVE_URL = <?= json_encode(base_url('api/live.php')) ?>;
+
+  const searchInput = document.getElementById('searchInput');
+  const projectFilter = document.getElementById('projectFilter');
+  const pillButtons = document.querySelectorAll('.pill-btn');
+  const tbody = document.getElementById('contribTableBody');
+  const filterSummaryText = document.getElementById('filterSummaryText');
+  const filteredTotals = document.getElementById('filteredTotals');
+  const loadMoreWrap = document.getElementById('loadMoreWrap');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  let activeStatus = 'all';
+
+  function toBn(num) {
+    const map = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    return String(num).replace(/\d/g, d => map[d]);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  function getRows() {
+    return Array.from(tbody.querySelectorAll('tr.clickable-row'));
+  }
+
+  function applyFilters(resetLimit = true) {
+    if (resetLimit) {
+      visibleLimit = PAGE_SIZE;
+    }
+    const query = searchInput.value.trim().toLowerCase();
+    const proj = projectFilter.value;
+    const rows = getRows();
+    const matched = [];
+    let sum = 0;
+
+    rows.forEach(row => {
+      const name = row.dataset.name || '';
+      const status = row.dataset.status || '';
+      const project = row.dataset.project || '';
+      const amount = parseFloat(row.dataset.amount || '0');
+
+      const matchName = !query || name.includes(query);
+      const matchStatus = activeStatus === 'all' || status === activeStatus;
+      const matchProject = proj === 'all' || project === proj;
+
+      if (matchName && matchStatus && matchProject) {
+        matched.push(row);
+        row.classList.add('print-match');
+        row.classList.remove('print-hide');
+        sum += amount;
+      } else {
+        row.style.display = 'none';
+        row.classList.remove('print-match');
+        row.classList.add('print-hide');
+      }
+    });
+
+    const shownCount = Math.min(matched.length, visibleLimit);
+    matched.forEach((row, index) => {
+      row.style.display = index < visibleLimit ? '' : 'none';
+    });
+
+    const remaining = matched.length - shownCount;
+    if (remaining > 0) {
+      loadMoreWrap.style.display = 'flex';
+      loadMoreBtn.textContent = `আরও দেখুন (আরও ${toBn(remaining)} জন বাকি)`;
+    } else {
+      loadMoreWrap.style.display = 'none';
+    }
+
+    filterSummaryText.textContent = `দেখানো হচ্ছে: ${toBn(shownCount)} / ${toBn(matched.length)} জন`;
+    filteredTotals.innerHTML = `ফিল্টারকৃত মোট: <strong style="color:var(--text);">${toBn(sum.toLocaleString('en-US'))} ৳</strong>`;
+  }
+
+  function printA4List() {
+    window.print();
+  }
+
+  function bindRowClicks() {
+    getRows().forEach(row => {
+      row.onclick = () => {
+        const d = JSON.parse(row.dataset.detail);
+        const badgeClass = d.status === 'জমা' ? 'badge-paid' : 'badge-due';
+        document.getElementById('modalBody').innerHTML = `
+          <div class="detail-row"><span>ক্রমিক নং</span><strong>${escapeHtml(d.serial)}</strong></div>
+          <div class="detail-row"><span>অংশগ্রহণকারীর নাম</span><strong>${escapeHtml(d.name)}</strong></div>
+          <div class="detail-row"><span>কর্মকাণ্ড</span><span class="short-tag">${escapeHtml(d.project)}</span></div>
+          <div class="detail-row"><span>টাকার পরিমাণ</span><strong>${escapeHtml(d.amount)}</strong></div>
+          <div class="detail-row"><span>অবস্থা</span><span class="badge ${badgeClass}">${escapeHtml(d.status)}</span></div>
+          <div class="detail-row"><span>জমার তারিখ</span><span>${escapeHtml(d.paid_date)}</span></div>
+        `;
+        document.getElementById('detailModal').classList.add('open');
+      };
+    });
+  }
+
+  loadMoreBtn.addEventListener('click', () => {
+    visibleLimit += PAGE_SIZE;
+    applyFilters(false);
+  });
+
+  pillButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      pillButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeStatus = btn.dataset.status;
+      applyFilters(true);
+    });
+  });
+
+  searchInput.addEventListener('input', () => applyFilters(true));
+  projectFilter.addEventListener('change', () => applyFilters(true));
+
+  function filterByProject(projectId) {
+    projectFilter.value = String(projectId);
+    applyFilters(true);
+    document.getElementById('list').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function closeDetailModal() {
+    document.getElementById('detailModal').classList.remove('open');
+  }
+
+  async function syncLiveData() {
+    if (document.hidden) return;
+    try {
+      const res = await fetch(LIVE_URL, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!currentVersion) {
+        currentVersion = data.version;
+        return;
+      }
+      if (data.version === currentVersion) return;
+      currentVersion = data.version;
+
+      const s = data.summary;
+      document.getElementById('heroTotalPledged').textContent = s.total_pledged_fmt;
+      document.getElementById('kpiTotalPaid').textContent = s.total_paid_fmt;
+      document.getElementById('kpiPaidMeta').textContent = `${s.paid_count_bn} জন জমা দিয়েছেন`;
+      document.getElementById('kpiTotalDue').textContent = s.total_due_fmt;
+      document.getElementById('kpiDueMeta').textContent = `${s.due_count_bn} জনের বকেয়া`;
+      document.getElementById('kpiNetBalance').textContent = s.net_balance_fmt;
+      document.getElementById('kpiExpenseMeta').textContent = `মোট ব্যয়: ${s.total_expense_fmt}`;
+      document.getElementById('kpiTotalCount').textContent = `${s.total_count_bn} জন`;
+      document.getElementById('pillAll').textContent = `সবাই (${s.total_count_bn})`;
+      document.getElementById('pillPaid').textContent = `জমা (${s.paid_count_bn})`;
+      document.getElementById('pillDue').textContent = `বকেয়া (${s.due_count_bn})`;
+
+      data.projects.forEach(p => {
+        const card = document.querySelector(`[data-proj-card="${p.id}"]`);
+        if (card) {
+          card.querySelector('.proj-paid-val').textContent = p.paid_fmt;
+          card.querySelector('.proj-pct-val').textContent = p.pct_label;
+          card.querySelector('.proj-progress-fill').style.width = `${p.pct_width}%`;
+        }
+      });
+
+      if (data.items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="col-empty" style="padding:28px;color:var(--muted);">এখনো কোনো এন্ট্রি যুক্ত করা হয়নি।</td></tr>';
+      } else {
+        tbody.innerHTML = data.items.map(it => {
+          const isPaid = it.status === 'জমা';
+          const detail = JSON.stringify({
+            serial: it.serial_bn,
+            name: it.name,
+            project: it.project_short,
+            amount: it.amount_fmt,
+            status: it.status,
+            paid_date: it.date_bn
+          });
+          const metaLine = escapeHtml(it.project_short) + (it.date_bn !== '—' ? ' · ' + escapeHtml(it.date_bn) : '');
+          return `<tr class="clickable-row print-match" data-name="${escapeHtml(it.name_lower)}" data-status="${escapeHtml(it.status)}" data-project="${it.project_id}" data-amount="${it.amount}" data-detail='${escapeHtml(detail)}'>
+            <td class="col-serial text-center" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}</td>
+            <td class="col-name"><span class="mobile-only" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}. </span><strong>${escapeHtml(it.name)}</strong></td>
+            <td class="col-project"><span class="short-tag">${escapeHtml(it.project_short)}</span></td>
+            <td class="col-amount text-right"><strong>${escapeHtml(it.amount_fmt)}</strong></td>
+            <td class="col-mobile-meta">${metaLine}</td>
+            <td class="col-status text-center"><span class="badge ${isPaid ? 'badge-paid' : 'badge-due'}">${escapeHtml(it.status)}</span></td>
+            <td class="col-date" style="color:var(--muted);font-size:.86rem;">${escapeHtml(it.date_bn)}</td>
+          </tr>`;
+        }).join('');
+      }
+      bindRowClicks();
+      applyFilters(false);
+    } catch (e) {
+      // Silent retry
+    }
+  }
+
+  bindRowClicks();
+  applyFilters(true);
+  syncLiveData();
+  setInterval(syncLiveData, 5000);
+</script>
+
+<?php require __DIR__ . '/includes/public_footer.php'; ?>

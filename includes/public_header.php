@@ -1,0 +1,54 @@
+<?php
+declare(strict_types=1);
+/**
+ * Shared public header & navigation bar.
+ * Expected variables: $settings (array), $pageTitle (string), $activeNav (string), optional $extraHeadHtml (string)
+ */
+$activeNav = $activeNav ?? 'home';
+$pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল');
+?>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= e($pageTitle) ?></title>
+  <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
+  <?= $extraHeadHtml ?? '' ?>
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=7">
+</head>
+<body>
+  <div class="alpona-ribbon"></div>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="<?= e(base_url()) ?>" class="brand">
+        <img src="<?= e(base_url('assets/img/logo.png')) ?>" alt="<?= e($settings['site_title']) ?>" class="brand-logo">
+        <div>
+          <div class="brand-title"><?= e($settings['site_title']) ?></div>
+          <div class="brand-sub">স্বচ্ছ হিসাব ও অংশগ্রহণ পোর্টাল</div>
+        </div>
+      </a>
+
+      <div class="nav-mobile-actions">
+        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid btn-sm">অংশগ্রহণ</a>
+        <button type="button" class="nav-toggle" aria-label="মেনু" onclick="toggleMobileNav()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-links" id="publicNavLinks">
+        <a href="<?= e(base_url()) ?>" class="nav-link <?= $activeNav === 'home' ? 'active' : '' ?>">হোম পেজ</a>
+        <a href="<?= e(base_url('#projects')) ?>" class="nav-link">কর্মকাণ্ড</a>
+        <a href="<?= e(base_url('#list')) ?>" class="nav-link">অংশগ্রহণকারী</a>
+        <a href="<?= e(base_url('expenses.php')) ?>" class="nav-link <?= $activeNav === 'expenses' ? 'active' : '' ?>">ব্যয়ের হিসাব</a>
+        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid btn-sm <?= $activeNav === 'contribute' ? 'active' : '' ?>">অংশগ্রহণ করুন</a>
+        <span class="nav-divider"></span>
+        <?php if (is_admin_logged_in()): ?>
+          <a href="<?= e(base_url('admin/index.php')) ?>" class="btn btn-primary btn-sm">ড্যাশবোর্ড</a>
+        <?php else: ?>
+          <a href="<?= e(base_url('admin/login.php')) ?>" class="btn btn-outline btn-sm">অ্যাডমিন</a>
+        <?php endif; ?>
+      </nav>
+    </div>
+  </header>
+  <main class="page-main">
