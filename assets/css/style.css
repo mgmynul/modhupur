@@ -1160,36 +1160,70 @@ a {
 }
 
 @media (max-width: 640px) {
-  .milestone-stepper {
-    grid-template-columns: 1fr;
+  .project-card {
+    padding: 14px 13px;
     gap: 10px;
-    padding-left: 4px;
+  }
+  .project-title {
+    font-size: 1.04rem;
+  }
+  .project-desc {
+    font-size: 0.83rem;
+    line-height: 1.42;
+  }
+  .project-highlights {
+    gap: 5px;
+  }
+  .project-chip {
+    padding: 3px 8px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+  .project-chip svg {
+    width: 12px;
+    height: 12px;
+  }
+  .project-milestones {
+    padding: 10px 10px 11px;
+  }
+  .milestone-head {
+    margin-bottom: 10px;
+  }
+  .milestone-stepper {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
   }
   .milestone-line-bg,
   .milestone-line-fill {
-    display: none;
+    display: block;
+    top: 12px;
+    height: 3px;
   }
   .milestone-step {
-    flex-direction: row;
-    text-align: left;
-    gap: 10px;
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 11px;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0.68rem;
+    line-height: 1.2;
   }
-  .milestone-step.current {
-    background: #f0fdfa;
-    border-color: rgba(13, 148, 136, 0.35);
-  }
-  .milestone-step.done {
-    background: #ecfdf5;
-    border-color: rgba(16, 185, 129, 0.3);
+  .milestone-step .m-node {
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
+    border-width: 2px;
   }
   .project-emblem {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .project-emblem svg {
+    width: 19px;
+    height: 19px;
   }
 }
 

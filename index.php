@@ -143,7 +143,7 @@ require __DIR__ . '/includes/public_header.php';
           <strong id="heroTargetText" style="color:#0f172a;"><span id="heroPctNum" data-count-to="<?= (float)$heroPct ?>" data-decimals="<?= ($heroPct > 0 && $heroPct < 1) ? 1 : 0 ?>" data-suffix="%"><?= bn_digits($heroPctLabel) ?>%</span> / <?= format_taka($totalTarget) ?></strong>
         </div>
         <div class="progress-track" style="height:10px;background:rgba(15,23,42,0.12);">
-          <div class="progress-fill js-sweep-bar" id="heroProgressFill" data-target-width="<?= $heroPct > 0 ? max(1.8, round($heroPct, 2)) : 0 ?>" style="width:0%;<?= $heroPct < 25 ? 'background:linear-gradient(90deg,#f59e0b,#ef4444);' : '' ?>"></div>
+          <div class="progress-fill js-sweep-bar" id="heroProgressFill" data-target-width="<?= $heroPct > 0 ? max(4.5, round($heroPct, 2)) : 0 ?>" style="width:0%;<?= $heroPct < 25 ? 'background:linear-gradient(90deg,#f59e0b,#ef4444);' : '' ?>"></div>
         </div>
       </div>
       <?php if ($heroPct < 25): ?>
@@ -239,8 +239,8 @@ require __DIR__ . '/includes/public_header.php';
           $pct = $target > 0 ? min(100, ($pPaid / $target) * 100) : 0;
           $pctLabel = ($pct > 0 && $pct < 1) ? number_format($pct, 1) : (string)round($pct);
           $implStage = max(1, min(4, (int)($proj['implementation_stage'] ?? 1)));
-          $lineWidths = [1 => 0, 2 => 25, 3 => 50, 4 => 75];
-          $stageLineWidth = $lineWidths[$implStage] ?? 0;
+          $lineWidths = [1 => 6, 2 => 28, 3 => 52, 4 => 75];
+          $stageLineWidth = $lineWidths[$implStage] ?? 6;
         ?>
         <article class="project-card" data-proj-card="<?= (int)$proj['id'] ?>">
           <div class="project-top">
@@ -682,7 +682,7 @@ require __DIR__ . '/includes/public_header.php';
       document.getElementById('pillDue').textContent = `বকেয়া (${s.due_count_bn})`;
 
       const stageNamesMap = {1: 'প্রস্তুতি ও তহবিল', 2: 'সরঞ্জাম সংগ্রহ', 3: 'ক্যামেরা স্থাপন', 4: 'সম্পূর্ণ চালু'};
-      const stageWidthsMap = {1: '0%', 2: '25%', 3: '50%', 4: '75%'};
+      const stageWidthsMap = {1: '6%', 2: '28%', 3: '52%', 4: '75%'};
       data.projects.forEach(p => {
         const card = document.querySelector(`[data-proj-card="${p.id}"]`);
         if (card) {
