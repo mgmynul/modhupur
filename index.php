@@ -95,6 +95,8 @@ $activeNav = 'home';
 require __DIR__ . '/includes/public_header.php';
 ?>
 
+<div class="page-watermarks" id="pageWatermarks" aria-hidden="true"></div>
+
 <section class="hero">
   <div class="hero-pattern"></div>
   <svg class="hero-ornament" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -212,7 +214,7 @@ require __DIR__ . '/includes/public_header.php';
   </svg>
 </div>
 
-<section id="projects" class="section watermark-section">
+<section id="projects" class="section">
   <div class="container">
     <div class="section-header">
       <div>
@@ -235,25 +237,41 @@ require __DIR__ . '/includes/public_header.php';
               <div class="project-cat"><?= e($proj['category']) ?></div>
               <h3 class="project-title"><?= e($proj['title']) ?></h3>
             </div>
-            <span class="badge badge-status"><?= e($proj['status']) ?></span>
+            <span class="project-status-live"><span class="project-status-dot"></span><?= e($proj['status']) ?></span>
           </div>
-          <?php if (!empty($proj['description'])): ?>
-            <p class="project-desc"><?= e($proj['description']) ?></p>
-          <?php endif; ?>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:6px;color:var(--muted);">
-              <span>সংগ্রহ: <strong class="proj-paid-val" data-count-to="<?= (float)$pPaid ?>" data-suffix=" ৳" style="color:var(--success);"><?= format_taka($pPaid) ?></strong></span>
-              <strong style="color:var(--text);"><span class="proj-pct-val" data-count-to="<?= (float)$pct ?>" data-decimals="<?= ($pct > 0 && $pct < 1) ? 1 : 0 ?>"><?= bn_digits($pctLabel) ?></span>% <span style="font-weight:400;color:var(--muted);">/ লক্ষ্য: <?= format_taka($target) ?></span></strong>
+
+          <div class="project-body-split">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <?php if (!empty($proj['description'])): ?>
+                <p class="project-desc"><?= e($proj['description']) ?></p>
+              <?php endif; ?>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:6px;color:var(--muted);">
+                  <span>তহবিল অগ্রগতি</span>
+                  <strong style="color:var(--text);"><span class="proj-pct-val" data-count-to="<?= (float)$pct ?>" data-decimals="<?= ($pct > 0 && $pct < 1) ? 1 : 0 ?>"><?= bn_digits($pctLabel) ?></span>% সম্পন্ন</strong>
+                </div>
+                <div class="progress-track" style="height:12px;background:rgba(15,23,42,0.09);">
+                  <div class="progress-fill proj-progress-fill js-sweep-bar" data-target-width="<?= $pct > 0 ? max(1.8, round($pct, 2)) : 0 ?>" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:2px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="filterByProject('<?= (int)$proj['id'] ?>')">
+                  তালিকা দেখুন →
+                </button>
+                <a href="<?= e(base_url('contribute.php?project=' . (int)$proj['id'])) ?>" class="btn btn-vivid btn-sm">অংশগ্রহণ করুন</a>
+              </div>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill proj-progress-fill js-sweep-bar" data-target-width="<?= $pct > 0 ? max(1.8, round($pct, 2)) : 0 ?>" style="width: 0%;"></div>
+
+            <div class="project-stats-box">
+              <div class="project-stat-item">
+                <div class="ps-label">সংগৃহীত জমা</div>
+                <div class="ps-val proj-paid-val" data-count-to="<?= (float)$pPaid ?>" data-suffix=" ৳" style="color:var(--success);"><?= format_taka($pPaid) ?></div>
+              </div>
+              <div class="project-stat-item">
+                <div class="ps-label">মোট লক্ষ্যমাত্রা</div>
+                <div class="ps-val" style="color:var(--indigo);"><?= format_taka($target) ?></div>
+              </div>
             </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="filterByProject('<?= (int)$proj['id'] ?>')">
-              তালিকা দেখুন →
-            </button>
-            <a href="<?= e(base_url('contribute.php?project=' . (int)$proj['id'])) ?>" class="btn btn-outline btn-sm">অংশগ্রহণ করুন</a>
           </div>
         </article>
       <?php endforeach; ?>
@@ -263,7 +281,7 @@ require __DIR__ . '/includes/public_header.php';
 
 <section id="list" class="section">
   <div class="container">
-    <div class="card watermark-card">
+    <div class="card">
       <div class="print-only" style="margin-bottom:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;">
         <h2 style="margin:0;font-size:17pt;"><?= e($settings['site_title']) ?></h2>
         <div style="font-size:10pt;color:#334155;margin-top:2px;"><?= e($settings['site_subtitle']) ?></div>
@@ -478,7 +496,30 @@ require __DIR__ . '/includes/public_header.php';
 
     filterSummaryText.textContent = `দেখানো হচ্ছে: ${toBn(shownCount)} / ${toBn(matched.length)} জন`;
     filteredTotals.innerHTML = `ফিল্টারকৃত মোট: <strong style="color:var(--text);">${toBn(sum.toLocaleString('en-US'))} ৳</strong>`;
+    if (typeof renderPageWatermarks === 'function') renderPageWatermarks();
   }
+
+  function renderPageWatermarks() {
+    const layer = document.getElementById('pageWatermarks');
+    const mainEl = document.querySelector('.page-main');
+    if (!layer || !mainEl) return;
+    const heroEl = document.querySelector('.hero');
+    const startY = (heroEl ? heroEl.offsetHeight : 320) + 90;
+    const totalH = mainEl.scrollHeight;
+    const isMobile = window.innerWidth <= 768;
+    const size = isMobile ? 210 : 320;
+    const cut = Math.round(size * 0.25);
+    const stepY = isMobile ? 420 : 540;
+
+    let html = '';
+    for (let y = startY, idx = 0; y + size <= totalH + 60; y += stepY, idx++) {
+      const sideCss = (idx % 2 === 0) ? `left:-${cut}px;` : `right:-${cut}px;`;
+      html += `<div class="pw-crest" style="top:${y}px;${sideCss}width:${size}px;height:${size}px;"></div>`;
+    }
+    layer.innerHTML = html;
+  }
+  window.addEventListener('resize', renderPageWatermarks);
+  document.addEventListener('DOMContentLoaded', renderPageWatermarks);
 
   function printA4List() {
     window.print();

@@ -922,26 +922,32 @@ a {
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-  gap: 18px;
+  gap: 20px;
+}
+
+@keyframes projectRibbonShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
 }
 
 .project-card {
   position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px;
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 56%, #eef2ff 100%);
+  border: 1.5px solid rgba(13, 148, 136, 0.22);
+  border-radius: 18px;
+  padding: 24px 26px;
+  box-shadow: 0 14px 34px rgba(15, 118, 110, 0.09), 0 4px 12px rgba(2, 132, 199, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   overflow: hidden;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
 .project-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  border-color: rgba(13, 148, 136, 0.45);
+  box-shadow: 0 22px 46px rgba(15, 118, 110, 0.14), 0 8px 20px rgba(79, 70, 229, 0.08);
 }
 
 .project-card::before {
@@ -950,8 +956,59 @@ a {
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #0d9488, #0284c7, #6366f1);
+  height: 5px;
+  background: linear-gradient(90deg, #0d9488, #0284c7, #6366f1, #10b981, #0d9488);
+  background-size: 240% 100%;
+  animation: projectRibbonShift 6s linear infinite;
+}
+
+.project-card::after {
+  content: "";
+  position: absolute;
+  right: -46px;
+  top: -46px;
+  width: 210px;
+  height: 210px;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='100' cy='100' r='86' stroke='%230d9488' stroke-width='1.5' stroke-dasharray='6 5'/%3E%3Crect x='46' y='46' width='108' height='108' rx='4' stroke='%230284c7' stroke-width='1.5'/%3E%3Crect x='46' y='46' width='108' height='108' rx='4' stroke='%230284c7' stroke-width='1.5' transform='rotate(45 100 100)'/%3E%3Ccircle cx='100' cy='100' r='36' stroke='%236366f1' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.085;
+  pointer-events: none;
+  animation: alponaSpinSlow 65s linear infinite;
+}
+
+.project-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.project-body-split {
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.project-stats-box {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.project-stat-item .ps-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.project-stat-item .ps-val {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 1px;
 }
 
 .project-top {
@@ -962,28 +1019,67 @@ a {
 }
 
 .project-cat {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.82rem;
   font-weight: 700;
   color: #0f766e;
-  background: #ccfbf1;
-  padding: 2px 10px;
+  background: linear-gradient(135deg, #ccfbf1, #e0f2fe);
+  border: 1px solid rgba(13, 148, 136, 0.2);
+  padding: 4px 12px;
   border-radius: 999px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .project-title {
   margin: 0;
-  font-size: 1.18rem;
+  font-size: 1.28rem;
   font-weight: 700;
   color: var(--text);
 }
 
 .project-desc {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.55;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.project-status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.project-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4f46e5;
+  animation: liveBlink 1.5s ease-in-out infinite;
+}
+
+@media (max-width: 768px) {
+  .project-card {
+    padding: 18px 16px;
+    gap: 13px;
+  }
+  .project-body-split {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .project-title {
+    font-size: 1.14rem;
+  }
 }
 
 .progress-track {
@@ -1985,7 +2081,8 @@ tbody tr.clickable-row {
     overflow: visible !important;
   }
   .watermark-card::after,
-  .watermark-section::after {
+  .watermark-section::after,
+  .page-watermarks {
     display: none !important;
   }
   .table-wrap {
@@ -2701,32 +2798,33 @@ tbody tr.clickable-row {
   }
 }
 
-/* Subtle Unclipped Logo Watermarks */
-.watermark-section {
+/* Alternating Left-Right 1/4-Cropped Page Watermarks */
+.page-main {
   position: relative;
   overflow-x: clip;
-  overflow-y: visible;
 }
 
-.watermark-section > .container {
+.page-main > section,
+.page-main > .alpona-divider {
   position: relative;
   z-index: 1;
 }
 
-.watermark-section::after {
-  content: "";
+.page-watermarks {
   position: absolute;
-  width: 310px;
-  height: 310px;
-  left: 28px;
-  top: 50%;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  background: url("../img/logo.png") center / contain no-repeat;
-  opacity: 0.05;
-  filter: saturate(65%);
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
   z-index: 0;
+}
+
+.pw-crest {
+  position: absolute;
+  border-radius: 50%;
+  background: url("../img/logo.png") center / contain no-repeat;
+  opacity: 0.068;
+  filter: saturate(70%);
+  pointer-events: none;
 }
 
 .watermark-card {
@@ -2742,34 +2840,24 @@ tbody tr.clickable-row {
 .watermark-card::after {
   content: "";
   position: absolute;
-  width: 440px;
-  height: 440px;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  width: 300px;
+  height: 300px;
+  right: -75px;
+  bottom: -75px;
   border-radius: 50%;
   background: url("../img/logo.png") center / contain no-repeat;
-  opacity: 0.045;
+  opacity: 0.05;
   filter: saturate(65%);
   pointer-events: none;
   z-index: 0;
 }
 
 @media (max-width: 768px) {
-  .watermark-section::after {
-    width: 240px;
-    height: 240px;
-    left: 50%;
-    top: 54%;
-    transform: translate(-50%, -50%);
-    opacity: 0.045;
-  }
   .watermark-card::after {
-    width: 280px;
-    height: 280px;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    opacity: 0.042;
+    width: 210px;
+    height: 210px;
+    right: -52px;
+    bottom: -52px;
+    opacity: 0.045;
   }
 }

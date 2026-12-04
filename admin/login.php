@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>অ্যাডমিন লগইন — <?= e($settings['site_title']) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=24">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=26">
 </head>
 <body style="min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(135deg,#064e3b 0%,#0f766e 40%,#0369a1 75%,#4338ca 100%);">
   <div class="alpona-ribbon"></div>
