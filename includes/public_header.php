@@ -15,7 +15,26 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
   <meta name="google" content="notranslate">
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
-  <?= $extraHeadHtml ?? '' ?>
+  <?php if (!empty($extraHeadHtml)): ?>
+    <?= $extraHeadHtml ?>
+  <?php else: ?>
+    <?php $defaultOgImg = absolute_url('assets/img/og-share.png?v=1'); ?>
+    <meta name="description" content="মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল — রাস্তায় সিসি ক্যামেরা স্থাপন ও এলাকার সার্বিক উন্নয়ন কর্মকাণ্ডের স্বচ্ছ তহবিল পোর্টাল।">
+    <meta property="og:site_name" content="<?= e($settings['site_title'] ?? 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল') ?>">
+    <meta property="og:locale" content="bn_BD">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<?= e($pageTitle) ?>">
+    <meta property="og:description" content="রাস্তায় সিসি ক্যামেরা স্থাপন ও এলাকার সার্বিক উন্নয়ন কর্মকাণ্ডে স্বচ্ছ তহবিল পোর্টাল।">
+    <meta property="og:url" content="<?= e(absolute_url()) ?>">
+    <meta property="og:image" content="<?= e($defaultOgImg) ?>">
+    <meta property="og:image:secure_url" content="<?= e($defaultOgImg) ?>">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= e($pageTitle) ?>">
+    <meta name="twitter:image" content="<?= e($defaultOgImg) ?>">
+  <?php endif; ?>
   <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=44">
 </head>
 <body>

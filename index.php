@@ -77,16 +77,14 @@ $newIds = $pdo->query("
 $newIdMap = array_flip(array_map('intval', $newIds));
 
 $primaryProjectTitle = !empty($projects) ? (string)$projects[0]['title'] : 'এলাকার সার্বিক উন্নয়ন কর্মকাণ্ড';
-$ogVersion = md5($totalPaid . '|' . $totalPledged . '|' . $totalDue . '|' . $totalCount . '|' . $primaryProjectTitle);
-$ogTitle = ($settings['site_title'] ?? 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল') . ' — ' . $primaryProjectTitle;
+$ogTitle = ($settings['site_title'] ?? 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল') . ' — ' . $primaryProjectTitle;
 $ogDesc = sprintf(
-    'সর্বমোট অংশগ্রহণকারী: %s জন | সর্বমোট তালিকাভুক্ত তহবিল: %s (জমা: %s) | লক্ষ্যমাত্রা: %s। আসুন, এলাকার নিরাপত্তা ও উন্নয়নে আপনিও অংশগ্রহণ করুন!',
+    'এলাকার নিরাপত্তা ও উন্নয়ন কর্মকাণ্ডে স্বচ্ছ তহবিল পোর্টাল। সর্বমোট অংশগ্রহণকারী: %s জন | তালিকাভুক্ত তহবিল: %s | মোট জমা: %s। আসুন, আপনিও অংশগ্রহণ করুন!',
     bn_digits($totalCount),
     format_taka($totalPledged),
-    format_taka($totalPaid),
-    format_taka($totalTarget)
+    format_taka($totalPaid)
 );
-$ogImageUrl = absolute_url('og-image.php?v=' . $ogVersion);
+$ogImageUrl = absolute_url('assets/img/og-share.png?v=1');
 
 $extraHeadHtml = '
   <meta name="description" content="' . e($ogDesc) . '">
