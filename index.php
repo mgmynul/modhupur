@@ -233,44 +233,60 @@ require __DIR__ . '/includes/public_header.php';
         ?>
         <article class="project-card" data-proj-card="<?= (int)$proj['id'] ?>">
           <div class="project-top">
-            <div>
-              <div class="project-cat"><?= e($proj['category']) ?></div>
-              <h3 class="project-title"><?= e($proj['title']) ?></h3>
+            <div class="project-title-row">
+              <span class="project-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div>
+                <div class="project-cat"><?= e($proj['category']) ?></div>
+                <h3 class="project-title"><?= e($proj['title']) ?></h3>
+              </div>
             </div>
             <span class="project-status-live"><span class="project-status-dot"></span><?= e($proj['status']) ?></span>
           </div>
 
           <div class="project-body-split">
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <?php if (!empty($proj['description'])): ?>
-                <p class="project-desc"><?= e($proj['description']) ?></p>
-              <?php endif; ?>
-              <div>
-                <div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:6px;color:var(--muted);">
-                  <span>তহবিল অগ্রগতি</span>
-                  <strong style="color:var(--text);"><span class="proj-pct-val" data-count-to="<?= (float)$pct ?>" data-decimals="<?= ($pct > 0 && $pct < 1) ? 1 : 0 ?>"><?= bn_digits($pctLabel) ?></span>% সম্পন্ন</strong>
-                </div>
-                <div class="progress-track" style="height:12px;background:rgba(15,23,42,0.09);">
-                  <div class="progress-fill proj-progress-fill js-sweep-bar" data-target-width="<?= $pct > 0 ? max(1.8, round($pct, 2)) : 0 ?>" style="width: 0%;"></div>
-                </div>
+            <?php if (!empty($proj['description'])): ?>
+              <p class="project-desc"><?= e($proj['description']) ?></p>
+            <?php endif; ?>
+
+            <div class="project-highlights">
+              <span class="project-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                ২৪/৭ নিরাপত্তা নজরদারি
+              </span>
+              <span class="project-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                গুরুত্বপূর্ণ মোড় ও সড়ক কভারেজ
+              </span>
+              <span class="project-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                স্বচ্ছ ও উন্মুক্ত হিসাব
+              </span>
+            </div>
+
+            <div class="project-milestones">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.86rem;margin-bottom:7px;color:var(--muted);">
+                <span>প্রজেক্ট বাস্তবায়ন অগ্রগতি</span>
+                <strong style="color:#0f766e;"><span class="proj-pct-val" data-count-to="<?= (float)$pct ?>" data-decimals="<?= ($pct > 0 && $pct < 1) ? 1 : 0 ?>"><?= bn_digits($pctLabel) ?></span>% সম্পন্ন</strong>
               </div>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:2px;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="filterByProject('<?= (int)$proj['id'] ?>')">
-                  তালিকা দেখুন →
-                </button>
-                <a href="<?= e(base_url('contribute.php?project=' . (int)$proj['id'])) ?>" class="btn btn-vivid btn-sm">অংশগ্রহণ করুন</a>
+              <div class="progress-track" style="height:11px;background:rgba(15,23,42,0.09);">
+                <div class="progress-fill proj-progress-fill js-sweep-bar" data-target-width="<?= $pct > 0 ? max(1.8, round($pct, 2)) : 0 ?>" style="width: 0%;"></div>
+              </div>
+              <div class="milestone-steps">
+                <div class="milestone-step reached"><span class="m-dot"></span>প্রস্তুতি ও তহবিল</div>
+                <div class="milestone-step <?= $pct >= 35 ? 'reached' : '' ?>"><span class="m-dot"></span>সরঞ্জাম সংগ্রহ</div>
+                <div class="milestone-step <?= $pct >= 70 ? 'reached' : '' ?>"><span class="m-dot"></span>ক্যামেরা স্থাপন</div>
+                <div class="milestone-step <?= $pct >= 100 ? 'reached' : '' ?>"><span class="m-dot"></span>সম্পূর্ণ চালু</div>
               </div>
             </div>
 
-            <div class="project-stats-box">
-              <div class="project-stat-item">
-                <div class="ps-label">সংগৃহীত জমা</div>
-                <div class="ps-val proj-paid-val" data-count-to="<?= (float)$pPaid ?>" data-suffix=" ৳" style="color:var(--success);"><?= format_taka($pPaid) ?></div>
-              </div>
-              <div class="project-stat-item">
-                <div class="ps-label">মোট লক্ষ্যমাত্রা</div>
-                <div class="ps-val" style="color:var(--indigo);"><?= format_taka($target) ?></div>
-              </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:2px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="filterByProject('<?= (int)$proj['id'] ?>')">
+                তালিকা দেখুন →
+              </button>
+              <a href="<?= e(base_url('contribute.php?project=' . (int)$proj['id'])) ?>" class="btn btn-vivid btn-sm">অংশগ্রহণ করুন</a>
+              <a href="<?= e(base_url('expenses.php')) ?>" class="btn btn-outline btn-sm">ব্যয়ের হিসাব</a>
             </div>
           </div>
         </article>

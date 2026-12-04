@@ -982,33 +982,117 @@ a {
 
 .project-body-split {
   display: grid;
-  grid-template-columns: 1.45fr 0.85fr;
-  gap: 20px;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.project-title-row {
+  display: flex;
   align-items: center;
+  gap: 14px;
 }
 
-.project-stats-box {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(203, 213, 225, 0.85);
+.project-emblem {
+  width: 50px;
+  height: 50px;
   border-radius: 14px;
-  padding: 14px 16px;
+  background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+  color: #ffffff;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px 14px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+  animation: emblemFloat 3.4s ease-in-out infinite;
 }
 
-.project-stat-item .ps-label {
-  font-size: 0.78rem;
-  color: var(--muted);
+.project-emblem svg {
+  width: 24px;
+  height: 24px;
+}
+
+@keyframes emblemFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.project-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.project-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
   font-weight: 600;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(13, 148, 136, 0.18);
+  color: #0f172a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
-.project-stat-item .ps-val {
-  font-size: 1.08rem;
+.project-chip svg {
+  width: 14px;
+  height: 14px;
+  color: #0d9488;
+  flex-shrink: 0;
+}
+
+.project-milestones {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  border-radius: 14px;
+  padding: 13px 16px;
+}
+
+.milestone-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.milestone-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.milestone-step .m-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  flex-shrink: 0;
+}
+
+.milestone-step.reached {
+  color: #0f766e;
   font-weight: 700;
-  color: var(--text);
-  margin-top: 1px;
+}
+
+.milestone-step.reached .m-dot {
+  background: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+}
+
+@media (max-width: 640px) {
+  .milestone-steps {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 10px;
+  }
+  .project-emblem {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
 }
 
 .project-top {
