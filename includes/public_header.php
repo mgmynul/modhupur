@@ -15,7 +15,7 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
   <?= $extraHeadHtml ?? '' ?>
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=36">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=37">
 </head>
 <body>
   <div class="alpona-ribbon"></div>
