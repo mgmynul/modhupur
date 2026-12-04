@@ -52,15 +52,18 @@ foreach ($projects as $pr) {
 $heroPct = $totalTarget > 0 ? min(100, ($totalPaid / $totalTarget) * 100) : 0;
 $heroPctLabel = ($heroPct > 0 && $heroPct < 1) ? number_format($heroPct, 1) : (string)round($heroPct);
 
-$contributions = $pdo->query("
+$sortSeed = (string)random_int(100000, 999999);
+$contribStmt = $pdo->prepare("
     SELECT
         c.id, c.project_id, c.serial_no, c.member_name, c.amount, c.status, c.paid_date,
         COALESCE(NULLIF(p.short_title, ''), p.title) AS project_short
     FROM contributions c
     INNER JOIN projects p ON p.id = c.project_id
     WHERE c.approval_status = 'অনুমোদিত'
-    ORDER BY c.serial_no ASC, c.id ASC
-")->fetchAll();
+    ORDER BY c.amount DESC, (c.status = 'জমা') DESC, MD5(CONCAT(:seed, '-', c.id)) ASC
+");
+$contribStmt->execute([':seed' => $sortSeed]);
+$contributions = $contribStmt->fetchAll();
 
 $ogVersion = md5($totalPaid . '|' . $totalPledged . '|' . $totalDue . '|' . $totalCount);
 $ogTitle = 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল: সর্বশেষ অবস্থা';
@@ -108,7 +111,7 @@ require __DIR__ . '/includes/public_header.php';
     <path d="M100 16 L114 86 L184 100 L114 114 L100 184 L86 114 L16 100 L86 86 Z" stroke="white" stroke-width="1.3"/>
   </svg>
   <div class="container hero-layout">
-    <div>
+    <div class="hero-text-col">
       <h1><?= e($settings['site_title']) ?></h1>
       <p><?= e($settings['site_subtitle']) ?></p>
       <div class="hero-actions">
@@ -203,7 +206,7 @@ require __DIR__ . '/includes/public_header.php';
   </svg>
 </div>
 
-<section id="projects" class="section">
+<section id="projects" class="section watermark-section">
   <div class="container">
     <div class="section-header">
       <div>
@@ -254,7 +257,7 @@ require __DIR__ . '/includes/public_header.php';
 
 <section id="list" class="section">
   <div class="container">
-    <div class="card">
+    <div class="card watermark-card">
       <div class="print-only" style="margin-bottom:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;">
         <h2 style="margin:0;font-size:17pt;"><?= e($settings['site_title']) ?></h2>
         <div style="font-size:10pt;color:#334155;margin-top:2px;"><?= e($settings['site_subtitle']) ?></div>
@@ -324,7 +327,7 @@ require __DIR__ . '/includes/public_header.php';
               <?php foreach ($contributions as $idx => $row): ?>
                 <?php
                   $isPaid = $row['status'] === 'জমা';
-                  $displaySerial = $row['serial_no'] > 0 ? $row['serial_no'] : ($idx + 1);
+                  $displaySerial = $idx + 1;
                   $bnDate = format_bn_date($row['paid_date']);
                 ?>
                 <tr
@@ -395,7 +398,7 @@ require __DIR__ . '/includes/public_header.php';
   const LOAD_MORE_STEP = 10;
   let visibleLimit = INITIAL_PAGE_SIZE;
   let currentVersion = '';
-  const LIVE_URL = <?= json_encode(base_url('api/live.php')) ?>;
+  const LIVE_URL = <?= json_encode(base_url('api/live.php?seed=' . $sortSeed)) ?>;
 
   const searchInput = document.getElementById('searchInput');
   const projectFilter = document.getElementById('projectFilter');

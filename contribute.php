@@ -138,9 +138,9 @@ $activeNav = 'contribute';
 require __DIR__ . '/includes/public_header.php';
 ?>
 
-<section class="hero" style="padding:34px 0 64px;">
+<section class="hero contribute-hero">
   <div class="hero-pattern"></div>
-  <div class="container hero-layout" style="grid-template-columns:1fr auto;">
+  <div class="container hero-layout contribute-hero-layout">
     <div>
       <h1>আমাদের এলাকার উন্নয়নে আপনিও অংশীদার হোন</h1>
       <p>আপনার একটি ক্ষুদ্র অবদান আমাদের পাড়ার নিরাপত্তা, সড়ক ও সার্বিক উন্নয়নকে এগিয়ে নিয়ে যাবে। সবার সম্মিলিত প্রচেষ্টায় গড়ে উঠুক নিরাপদ ও আধুনিক মধুপুর দক্ষিণপাড়া।</p>
@@ -151,11 +151,11 @@ require __DIR__ . '/includes/public_header.php';
   </div>
 </section>
 
-<section class="section" style="margin-top:-36px;position:relative;z-index:4;">
-  <div class="container" style="max-width:740px;">
+<section class="section contribute-main-section">
+  <div class="container" style="max-width:760px;">
 
     <?php if ($successReceipt): ?>
-      <div class="card" style="border-top:5px solid var(--emerald);margin-bottom:20px;">
+      <div class="card watermark-card" style="border-top:5px solid var(--emerald);margin-bottom:20px;">
         <div class="alert alert-success" style="margin-bottom:14px;">
           জাযাকাল্লাহু খাইরান! বিকাশ পেমেন্ট সফল হয়েছে এবং আপনার নাম স্বয়ংক্রিয়ভাবে লাইভ অংশগ্রহণকারী তালিকায় যুক্ত হয়েছে।
         </div>
@@ -168,13 +168,13 @@ require __DIR__ . '/includes/public_header.php';
         </div>
         <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
           <a href="<?= e(base_url('#list')) ?>" class="btn btn-primary">লাইভ তালিকা দেখুন</a>
-          <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-outline">আরেকটি অংশগ্রহণ করুন</a>
+          <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-outline">নতুন অনুদান দিন</a>
         </div>
       </div>
     <?php endif; ?>
 
     <?php if ($offlineReceipt): ?>
-      <div class="card" style="border-top:5px solid var(--teal);margin-bottom:20px;">
+      <div class="card watermark-card" style="border-top:5px solid var(--teal);margin-bottom:20px;">
         <div class="alert alert-success" style="margin-bottom:14px;">
           আপনার অংশগ্রহণের তথ্য সাদরে গৃহীত হয়েছে!
           <?= $offlineReceipt['approval'] === 'অনুমোদিত' ? 'মূল তালিকায় যুক্ত করা হয়েছে।' : 'অ্যাডমিন যাচাইয়ের পরপরই লাইভ তালিকায় যুক্ত হবে।' ?>
@@ -206,21 +206,35 @@ require __DIR__ . '/includes/public_header.php';
       </div>
     <?php endif; ?>
 
-    <div class="card" style="border-top:4px solid #0d9488;">
-      <div style="background:linear-gradient(135deg,#f0fdfa,#eef2ff);border:1px solid #ccfbf1;border-radius:12px;padding:14px 16px;margin-bottom:18px;">
-        <div style="font-weight:700;font-size:1.05rem;color:#0f766e;">একতাই বল, সম্মিলিত উদ্যোগেই এগিয়ে যাবে আমাদের মধুপুর দক্ষিণপাড়া</div>
-        <div style="font-size:.9rem;color:var(--text-secondary);margin-top:3px;">
-          আপনার সামর্থ্য ও আন্তরিকতা অনুযায়ী স্বতঃস্ফূর্তভাবে তহবিলে অংশগ্রহণ করুন। প্রতিটি অবদানই আমাদের পাড়ার সড়ক নিরাপত্তা ও সার্বিক উন্নয়ন কাজে স্বচ্ছভাবে ব্যয় করা হবে।
+    <div class="contrib-motto-strip" style="background:linear-gradient(135deg,#f0fdfa,#eef2ff);border:1px solid #99f6e4;border-left:4px solid #0d9488;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span style="font-weight:700;font-size:.88rem;color:#0f766e;">একতাই বল — মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল</span>
+      <span style="font-size:.78rem;color:var(--muted);">সকল অবদান সরাসরি তহবিলে যুক্ত হয়</span>
+    </div>
+
+    <?php if ($error !== ''): ?>
+      <div class="alert alert-error" style="margin-bottom:14px;"><?= e($error) ?></div>
+    <?php endif; ?>
+
+    <!-- Mobile Wizard Progress Bar -->
+    <div class="mobile-wizard-bar" id="mobileWizardBar">
+      <div class="mobile-wizard-pill active" data-pill-step="1">১. ব্যক্তিগত তথ্য</div>
+      <div class="mobile-wizard-pill" data-pill-step="2">২. টাকার পরিমাণ</div>
+      <div class="mobile-wizard-pill" data-pill-step="3">৩. পেমেন্ট</div>
+    </div>
+
+    <form method="POST" class="contrib-steps-form" id="contribForm" data-mobile-step="1">
+      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="project_id" value="<?= (int)$defaultProjectId ?>">
+
+      <!-- Section 1: Personal Info -->
+      <div class="contrib-step-card contrib-step-panel" data-step="1">
+        <div class="contrib-step-head">
+          <span class="contrib-step-num">১</span>
+          <div>
+            <h2 class="contrib-step-title">ব্যক্তিগত তথ্য</h2>
+            <div class="contrib-step-sub">তালিকায় আপনার নাম ও যোগাযোগের তথ্য</div>
+          </div>
         </div>
-      </div>
-
-      <?php if ($error !== ''): ?>
-        <div class="alert alert-error"><?= e($error) ?></div>
-      <?php endif; ?>
-
-      <form method="POST" style="display:grid;gap:16px;" id="contribForm">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <input type="hidden" name="project_id" value="<?= (int)$defaultProjectId ?>">
 
         <div class="form-grid">
           <div class="form-group">
@@ -234,9 +248,29 @@ require __DIR__ . '/includes/public_header.php';
           </div>
         </div>
 
+        <div class="form-group" style="margin-top:12px;">
+          <label for="note">মন্তব্য / পাড়া (ঐচ্ছিক)</label>
+          <input id="note" name="note" type="text" class="input" placeholder="কোনো বিশেষ তথ্য থাকলে লিখুন" value="<?= e($_POST['note'] ?? '') ?>">
+        </div>
+
+        <div class="mobile-step-actions">
+          <button type="button" class="btn btn-primary" onclick="goWizardStep(2)">পরবর্তী: টাকার পরিমাণ →</button>
+        </div>
+      </div>
+
+      <!-- Section 2: Amount Selection -->
+      <div class="contrib-step-card contrib-step-panel" data-step="2">
+        <div class="contrib-step-head">
+          <span class="contrib-step-num">২</span>
+          <div>
+            <h2 class="contrib-step-title">টাকার পরিমাণ নির্বাচন</h2>
+            <div class="contrib-step-sub">নিচের যেকোনো পরিমাণ বাছাই করুন অথবা নিজে লিখুন</div>
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="amount">টাকার পরিমাণ (৳) *</label>
-          <input id="amount" name="amount" type="number" min="10" step="1" class="input" required placeholder="টাকার পরিমাণ লিখুন" value="<?= e($_POST['amount'] ?? '500') ?>">
+          <input id="amount" name="amount" type="number" min="10" step="1" class="input" required placeholder="টাকার পরিমাণ লিখুন" value="<?= e($_POST['amount'] ?? '500') ?>" style="font-size:1.12rem;font-weight:700;">
           <div class="amount-chips">
             <button type="button" class="amount-chip" onclick="setAmount(100, this)">১০০ ৳</button>
             <button type="button" class="amount-chip active" onclick="setAmount(500, this)">৫০০ ৳</button>
@@ -248,46 +282,180 @@ require __DIR__ . '/includes/public_header.php';
           </div>
         </div>
 
-        <div>
-          <label style="display:block;font-size:.94rem;font-weight:700;margin-bottom:8px;">কীভাবে পেমেন্ট করতে চান? *</label>
-          <div class="choice-cards" style="grid-template-columns:repeat(auto-fit, minmax(195px, 1fr));">
+        <div class="mobile-step-actions">
+          <button type="button" class="btn btn-outline" onclick="goWizardStep(1)">← পূর্ববর্তী</button>
+          <button type="button" class="btn btn-primary" onclick="goWizardStep(3, true)">পরবর্তী: পেমেন্ট →</button>
+        </div>
+      </div>
+
+      <!-- Section 3 & 4: Payment Method + Submit -->
+      <div class="contrib-step-panel contrib-step3-wrap" data-step="3">
+        <div class="contrib-step-card">
+          <div class="contrib-step-head">
+            <span class="contrib-step-num">৩</span>
+            <div>
+              <h2 class="contrib-step-title">পেমেন্ট পদ্ধতি</h2>
+              <div class="contrib-step-sub">আপনার সুবিধামতো একটি মাধ্যম বেছে নিন</div>
+            </div>
+          </div>
+
+          <div class="mobile-recap-bar" id="mobileRecapBar">
+            <div>
+              <div style="font-weight:700;color:var(--text);" id="recapName">-</div>
+              <div style="color:var(--muted);font-size:.78rem;" id="recapAmount">-</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="goWizardStep(2)">পরিবর্তন</button>
+          </div>
+
+          <div class="choice-cards-3">
             <label class="choice-card selected" id="cardBkash">
               <input type="radio" name="pay_mode" value="bkash_now" checked onchange="updatePayMode()">
-              <strong style="color:#c10d5d;font-size:1rem;">এখনই অনলাইনে (বিকাশ)</strong>
-              <span style="font-size:.83rem;color:var(--muted);">বিকাশ অটো-পেমেন্টের সাথে সাথেই তালিকায় জমা যুক্ত হবে</span>
+              <strong style="color:#c10d5d;font-size:0.98rem;">এখনই অনলাইনে (বিকাশ)</strong>
+              <span style="font-size:.82rem;color:var(--muted);">বিকাশ অটো-পেমেন্টের সাথে সাথেই তালিকায় জমা যুক্ত হবে</span>
             </label>
             <label class="choice-card" id="cardCash">
               <input type="radio" name="pay_mode" value="cash_hand" onchange="updatePayMode()">
-              <strong style="color:#0f766e;font-size:1rem;">সরাসরি হাতে পেমেন্ট</strong>
-              <span style="font-size:.83rem;color:var(--muted);">দায়িত্বশীল প্রতিনিধির হাতে সরাসরি নগদ জমা দেবেন</span>
+              <strong style="color:#0f766e;font-size:0.98rem;">সরাসরি হাতে পেমেন্ট</strong>
+              <span style="font-size:.82rem;color:var(--muted);">দায়িত্বশীল প্রতিনিধির হাতে সরাসরি নগদ জমা দেবেন</span>
             </label>
             <label class="choice-card" id="cardLater">
               <input type="radio" name="pay_mode" value="later" onchange="updatePayMode()">
-              <strong style="color:#4338ca;font-size:1rem;">পরবর্তীতে পেমেন্ট করব</strong>
-              <span style="font-size:.83rem;color:var(--muted);">নাম তালিকাভুক্ত রাখুন, পরে সুবিধা মতো জমা দেবেন</span>
+              <strong style="color:#4338ca;font-size:0.98rem;">পরবর্তীতে পেমেন্ট করব</strong>
+              <span style="font-size:.82rem;color:var(--muted);">নাম তালিকাভুক্ত রাখুন, পরে সুবিধা মতো জমা দেবেন</span>
             </label>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="note">মন্তব্য / পাড়া (ঐচ্ছিক)</label>
-          <input id="note" name="note" type="text" class="input" placeholder="কোনো বিশেষ তথ্য থাকলে লিখুন" value="<?= e($_POST['note'] ?? '') ?>">
-        </div>
-
-        <div>
-          <button type="submit" id="submitContribBtn" class="btn btn-bkash" style="width:100%;padding:12px 20px;font-size:1.02rem;">
+        <div class="contrib-step-card watermark-card" style="padding:18px 20px;">
+          <button type="submit" id="submitContribBtn" class="btn btn-bkash" style="width:100%;padding:13px 20px;font-size:1.02rem;">
             বিকাশের মাধ্যমে পেমেন্ট করুন →
           </button>
-          <p style="margin:8px 0 0;font-size:.82rem;color:var(--muted);text-align:center;">
+          <div class="mobile-step-actions" style="border-top:none;padding-top:10px;margin-top:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="goWizardStep(2)">← পূর্ববর্তী ধাপে ফিরুন</button>
+          </div>
+          <p style="margin:10px 0 0;font-size:.82rem;color:var(--muted);text-align:center;">
             আপনার মোবাইল নম্বর জনসম্মুখে প্রকাশ করা হবে না, শুধুমাত্র অ্যাডমিন প্যানেলে সংরক্ষিত থাকবে
           </p>
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   </div>
 </section>
 
+<!-- Smooth Transition & Submit Loading Screen -->
+<div class="contrib-loading-overlay" id="contribLoadingOverlay" role="status" aria-live="polite">
+  <div class="contrib-loading-box">
+    <div class="contrib-spinner"></div>
+    <div style="font-weight:700;font-size:1.06rem;color:var(--text);margin-bottom:4px;" id="loadingTitle">অপেক্ষা করুন...</div>
+    <div style="font-size:.86rem;color:var(--muted);" id="loadingSub">পেমেন্ট অপশন প্রস্তুত করা হচ্ছে</div>
+  </div>
+</div>
+
 <script>
+  const contribForm = document.getElementById('contribForm');
+  const loadingOverlay = document.getElementById('contribLoadingOverlay');
+  const loadingTitle = document.getElementById('loadingTitle');
+  const loadingSub = document.getElementById('loadingSub');
+
+  function toBnNum(num) {
+    const map = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    return String(num).replace(/\d/g, d => map[d]);
+  }
+
+  function setLoading(show, title = 'অপেক্ষা করুন...', sub = 'পেমেন্ট সেকশন লোড হচ্ছে...') {
+    if (!loadingOverlay) return;
+    loadingTitle.textContent = title;
+    loadingSub.textContent = sub;
+    loadingOverlay.classList.toggle('open', show);
+  }
+
+  function applyWizardStep(step) {
+    if (!contribForm) return;
+    contribForm.dataset.mobileStep = String(step);
+    document.querySelectorAll('.mobile-wizard-pill').forEach(pill => {
+      const pStep = parseInt(pill.dataset.pillStep || '1', 10);
+      pill.classList.toggle('active', pStep === step);
+      pill.classList.toggle('done', pStep < step);
+    });
+    if (step === 3) {
+      const nameVal = document.getElementById('member_name').value.trim();
+      const amountVal = parseFloat(document.getElementById('amount').value || '0') || 0;
+      const recapName = document.getElementById('recapName');
+      const recapAmount = document.getElementById('recapAmount');
+      if (recapName) recapName.textContent = 'অংশগ্রহণকারী: ' + (nameVal || '—');
+      if (recapAmount) recapAmount.textContent = 'পরিমাণ: ' + toBnNum(Math.round(amountVal).toLocaleString('en-US')) + ' ৳';
+    }
+    const wizardBar = document.getElementById('mobileWizardBar');
+    if (wizardBar && window.innerWidth <= 768) {
+      wizardBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function goWizardStep(targetStep, withLoader = false) {
+    const nameEl = document.getElementById('member_name');
+    const phoneEl = document.getElementById('phone');
+    const amountEl = document.getElementById('amount');
+
+    if (targetStep >= 2) {
+      if (!nameEl.checkValidity()) { nameEl.reportValidity(); return; }
+      if (!phoneEl.checkValidity()) { phoneEl.reportValidity(); return; }
+    }
+    if (targetStep >= 3) {
+      if (!amountEl.checkValidity()) { amountEl.reportValidity(); return; }
+    }
+
+    if (withLoader && targetStep === 3) {
+      setLoading(true, 'পেমেন্ট সেকশন ওপেন হচ্ছে...', 'আপনার প্রদত্ত তথ্য যাচাই ও লোড করা হচ্ছে');
+      setTimeout(() => {
+        applyWizardStep(3);
+        setLoading(false);
+      }, 550);
+      return;
+    }
+
+    applyWizardStep(targetStep);
+  }
+
+  // Prevent Enter key inside Step 1/Step 2 on mobile from skipping ahead prematurely
+  if (contribForm) {
+    contribForm.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && window.innerWidth <= 768) {
+        const curStep = parseInt(contribForm.dataset.mobileStep || '1', 10);
+        if (curStep === 1) {
+          e.preventDefault();
+          goWizardStep(2);
+        } else if (curStep === 2) {
+          e.preventDefault();
+          goWizardStep(3, true);
+        }
+      }
+    });
+
+    contribForm.addEventListener('submit', (e) => {
+      const nameEl = document.getElementById('member_name');
+      const phoneEl = document.getElementById('phone');
+      const amountEl = document.getElementById('amount');
+      if (!nameEl.checkValidity() || !phoneEl.checkValidity()) {
+        e.preventDefault();
+        applyWizardStep(1);
+        setTimeout(() => (!nameEl.checkValidity() ? nameEl : phoneEl).reportValidity(), 30);
+        return;
+      }
+      if (!amountEl.checkValidity()) {
+        e.preventDefault();
+        applyWizardStep(2);
+        setTimeout(() => amountEl.reportValidity(), 30);
+        return;
+      }
+      const mode = document.querySelector('input[name="pay_mode"]:checked')?.value;
+      if (mode === 'bkash_now') {
+        setLoading(true, 'বিকাশ পেমেন্ট গেটওয়ে...', 'নিরাপদ বিকাশ চেকআউটে নিয়ে যাওয়া হচ্ছে');
+      } else {
+        setLoading(true, 'তথ্য সংরক্ষণ হচ্ছে...', 'অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন');
+      }
+    });
+  }
+
   function setAmount(val, btn) {
     document.getElementById('amount').value = val;
     document.querySelectorAll('.amount-chip').forEach(c => c.classList.remove('active'));

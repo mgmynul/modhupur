@@ -78,19 +78,22 @@ $totalCount = (int)($summary['total_count'] ?? 0);
 $paidCount = (int)($summary['paid_count'] ?? 0);
 $dueCount = (int)($summary['due_count'] ?? 0);
 
-$rows = $pdo->query("
+$sortSeed = (string)(isset($_GET['seed']) ? (int)$_GET['seed'] : (int)floor(time() / 600));
+$rowsStmt = $pdo->prepare("
     SELECT
         c.id, c.project_id, c.serial_no, c.member_name, c.amount, c.status, c.paid_date,
         COALESCE(NULLIF(p.short_title, ''), p.title) AS project_short
     FROM contributions c
     INNER JOIN projects p ON p.id = c.project_id
     WHERE c.approval_status = 'অনুমোদিত'
-    ORDER BY c.serial_no ASC, c.id ASC
-")->fetchAll();
+    ORDER BY c.amount DESC, (c.status = 'জমা') DESC, MD5(CONCAT(:seed, '-', c.id)) ASC
+");
+$rowsStmt->execute([':seed' => $sortSeed]);
+$rows = $rowsStmt->fetchAll();
 
 $items = [];
 foreach ($rows as $idx => $r) {
-    $serial = (int)$r['serial_no'] > 0 ? (int)$r['serial_no'] : ($idx + 1);
+    $serial = $idx + 1;
     $items[] = [
         'id' => (int)$r['id'],
         'project_id' => (int)$r['project_id'],

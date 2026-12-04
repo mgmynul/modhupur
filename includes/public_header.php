@@ -15,7 +15,7 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
   <?= $extraHeadHtml ?? '' ?>
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=12">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=20">
 </head>
 <body>
   <div class="alpona-ribbon"></div>
@@ -36,6 +36,7 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
         </button>
       </div>
 
+      <div class="nav-backdrop" id="publicNavBackdrop" onclick="toggleMobileNav(false)"></div>
       <nav class="nav-links" id="publicNavLinks">
         <div class="drawer-head">
           <div style="display:flex;align-items:center;gap:9px;">
@@ -58,5 +59,4 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
       </nav>
     </div>
   </header>
-  <div class="nav-backdrop" id="publicNavBackdrop" onclick="toggleMobileNav(false)"></div>
   <main class="page-main">

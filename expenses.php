@@ -65,7 +65,7 @@ require __DIR__ . '/includes/public_header.php';
 
 <section class="section">
   <div class="container">
-    <div class="card">
+    <div class="card watermark-card">
       <div class="section-header">
         <div>
           <h2 class="section-title"><span class="section-title-accent"></span>খাতভিত্তিক ব্যয়ের তালিকা</h2>

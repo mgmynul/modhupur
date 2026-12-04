@@ -14,5 +14,4 @@ return [
     'bkash_password' => '',
     'bkash_app_key' => '',
     'bkash_app_secret' => '',
-    'bkash_default_payer' => '01700000000',
 ];

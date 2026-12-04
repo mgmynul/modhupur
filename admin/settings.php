@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+$adminPageTitle = 'সেটিংস ও পাসওয়ার্ড';
+$adminPageSub = 'পোর্টালের তথ্য, অনলাইন অটো-অনুমোদন ও নিরাপত্তা সেটিংস';
 require_once __DIR__ . '/_header.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -111,13 +113,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </section>
 </div>
 
-  </main>
-  <div class="alpona-ribbon"></div>
-  <footer class="footer" style="margin-top:0;">
-    <div class="container footer-inner">
-      <span><?= e($settings['site_title']) ?> — অ্যাডমিন প্যানেল</span>
-      <span>ডেভেলপার: <a href="https://facebook.com/mgmynul" target="_blank" rel="noopener noreferrer" style="color:#fde68a;font-weight:700;">MG Mynul</a></span>
-    </div>
-  </footer>
-</body>
-</html>
+<?php require_once __DIR__ . '/_footer.php'; ?>

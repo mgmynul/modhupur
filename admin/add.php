@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+$adminPageTitle = 'নতুন তালিকা যুক্ত করুন';
+$adminPageSub = 'নতুন অংশগ্রহণকারী যোগ করে লাইভ পোর্টালে প্রকাশ করুন';
 require_once __DIR__ . '/_header.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -37,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':paid_date' => $finalPaidDate,
         ]);
         set_flash('success', "'{$memberName}' সফলভাবে তালিকায় যুক্ত হয়েছেন এবং লাইভ সাইটে আপডেট হয়েছে।");
-        redirect(base_url('admin/index.php'));
+        redirect(base_url('admin/contributors.php'));
     }
 }
 
@@ -51,7 +53,7 @@ $nextSerial = (int)$pdo->query('SELECT COALESCE(MAX(serial_no), 0) + 1 FROM cont
       <h2 class="section-title"><span class="section-title-accent"></span>নতুন অংশগ্রহণকারী যুক্ত করুন</h2>
       <p class="section-sub">এখানে সেভ করার সাথে সাথেই লাইভ পোর্টালে প্রদর্শিত হবে</p>
     </div>
-    <a href="<?= e(base_url('admin/index.php')) ?>" class="btn btn-outline btn-sm">← তালিকায় ফিরুন</a>
+    <a href="<?= e(base_url('admin/contributors.php')) ?>" class="btn btn-outline btn-sm">← তালিকায় ফিরুন</a>
   </div>
 
   <form method="POST">
@@ -101,18 +103,9 @@ $nextSerial = (int)$pdo->query('SELECT COALESCE(MAX(serial_no), 0) + 1 FROM cont
 
     <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
       <button type="submit" class="btn btn-primary">তালিকায় যুক্ত করুন</button>
-      <a href="<?= e(base_url('admin/index.php')) ?>" class="btn btn-outline">বাতিল করুন</a>
+      <a href="<?= e(base_url('admin/contributors.php')) ?>" class="btn btn-outline">বাতিল করুন</a>
     </div>
   </form>
 </section>
 
-  </main>
-  <div class="alpona-ribbon"></div>
-  <footer class="footer" style="margin-top:0;">
-    <div class="container footer-inner">
-      <span><?= e($settings['site_title']) ?> — অ্যাডমিন প্যানেল</span>
-      <span>ডেভেলপার: <a href="https://facebook.com/mgmynul" target="_blank" rel="noopener noreferrer" style="color:#fde68a;font-weight:700;">MG Mynul</a></span>
-    </div>
-  </footer>
-</body>
-</html>
+<?php require_once __DIR__ . '/_footer.php'; ?>

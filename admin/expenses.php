@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+$adminPageTitle = 'ব্যয়ের হিসাব';
+$adminPageSub = 'প্রজেক্টভিত্তিক খরচের ভাউচার যুক্ত ও পরিচালনা করুন';
 require_once __DIR__ . '/_header.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -140,13 +142,4 @@ $totalExpense = (float)$pdo->query('SELECT COALESCE(SUM(amount), 0) FROM expense
   </div>
 </section>
 
-  </main>
-  <div class="alpona-ribbon"></div>
-  <footer class="footer" style="margin-top:0;">
-    <div class="container footer-inner">
-      <span><?= e($settings['site_title']) ?> — অ্যাডমিন প্যানেল</span>
-      <span>ডেভেলপার: <a href="https://facebook.com/mgmynul" target="_blank" rel="noopener noreferrer" style="color:#fde68a;font-weight:700;">MG Mynul</a></span>
-    </div>
-  </footer>
-</body>
-</html>
+<?php require_once __DIR__ . '/_footer.php'; ?>

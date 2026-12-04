@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+$adminPageTitle = 'প্রজেক্ট ম্যানেজমেন্ট';
+$adminPageSub = 'উন্নয়ন কর্মকাণ্ডের তালিকা, লক্ষ্যমাত্রা ও অবস্থা পরিবর্তন';
 require_once __DIR__ . '/_header.php';
 
 $allowedStatuses = ['চলমান', 'সম্পন্ন', 'পরিকল্পিত'];
@@ -240,13 +242,4 @@ $projects = $pdo->query("
   }
 </script>
 
-  </main>
-  <div class="alpona-ribbon"></div>
-  <footer class="footer" style="margin-top:0;">
-    <div class="container footer-inner">
-      <span><?= e($settings['site_title']) ?> — অ্যাডমিন প্যানেল</span>
-      <span>ডেভেলপার: <a href="https://facebook.com/mgmynul" target="_blank" rel="noopener noreferrer" style="color:#fde68a;font-weight:700;">MG Mynul</a></span>
-    </div>
-  </footer>
-</body>
-</html>
+<?php require_once __DIR__ . '/_footer.php'; ?>

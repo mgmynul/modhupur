@@ -10,7 +10,6 @@ class BkashClient
     private string $password;
     private string $appKey;
     private string $appSecret;
-    private string $defaultPayer;
 
     public function __construct(PDO $pdo)
     {
@@ -28,7 +27,6 @@ class BkashClient
         $this->password = (string)($dbSettings['bkash_password'] ?? $secrets['bkash_password'] ?? '');
         $this->appKey = (string)($dbSettings['bkash_app_key'] ?? $secrets['bkash_app_key'] ?? '');
         $this->appSecret = (string)($dbSettings['bkash_app_secret'] ?? $secrets['bkash_app_secret'] ?? '');
-        $this->defaultPayer = (string)($secrets['bkash_default_payer'] ?? '01709095666');
     }
 
     public function isConfigured(): bool
@@ -109,7 +107,7 @@ class BkashClient
             return $tokenRes;
         }
 
-        $payer = self::normalizePhone($payerPhone) ?: $this->defaultPayer;
+        $payer = self::normalizePhone($payerPhone) ?: ($invoiceNumber !== '' ? $invoiceNumber : 'ModhupurDonor');
         $res = $this->postJson(
             $this->baseUrl . '/create',
             [
