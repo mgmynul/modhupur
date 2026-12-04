@@ -76,28 +76,32 @@ $newIds = $pdo->query("
 ")->fetchAll(PDO::FETCH_COLUMN);
 $newIdMap = array_flip(array_map('intval', $newIds));
 
-$ogVersion = md5($totalPaid . '|' . $totalPledged . '|' . $totalDue . '|' . $totalCount);
-$ogTitle = 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল: সর্বশেষ অবস্থা';
+$primaryProjectTitle = !empty($projects) ? (string)$projects[0]['title'] : 'এলাকার সার্বিক উন্নয়ন কর্মকাণ্ড';
+$ogVersion = md5($totalPaid . '|' . $totalPledged . '|' . $totalDue . '|' . $totalCount . '|' . $primaryProjectTitle);
+$ogTitle = ($settings['site_title'] ?? 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল') . ' — ' . $primaryProjectTitle;
 $ogDesc = sprintf(
-    'মোট তালিকাভুক্ত: %s | মোট জমা: %s | মোট বকেয়া: %s | অংশগ্রহণকারী: %s জন',
+    'সর্বমোট তহবিল: %s | মোট জমা: %s | অংশগ্রহণকারী: %s জন। স্বচ্ছ হিসাব দেখুন ও এলাকার উন্নয়ন কাজে আপনিও অংশ নিন!',
     format_taka($totalPledged),
     format_taka($totalPaid),
-    format_taka($totalDue),
     bn_digits($totalCount)
 );
+$ogImageUrl = absolute_url('og-image.php?v=' . $ogVersion);
 
 $extraHeadHtml = '
   <meta name="description" content="' . e($ogDesc) . '">
+  <meta property="og:site_name" content="' . e($settings['site_title'] ?? 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল') . '">
+  <meta property="og:locale" content="bn_BD">
   <meta property="og:type" content="website">
   <meta property="og:title" content="' . e($ogTitle) . '">
   <meta property="og:description" content="' . e($ogDesc) . '">
   <meta property="og:url" content="' . e(absolute_url()) . '">
-  <meta property="og:image" content="' . e(absolute_url('og-image.php?v=' . $ogVersion)) . '">
+  <meta property="og:image" content="' . e($ogImageUrl) . '">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="' . e($ogTitle) . '">
   <meta name="twitter:description" content="' . e($ogDesc) . '">
+  <meta name="twitter:image" content="' . e($ogImageUrl) . '">
   <meta name="twitter:image" content="' . e(absolute_url('og-image.php?v=' . $ogVersion)) . '">
 ';
 

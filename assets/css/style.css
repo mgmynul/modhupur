@@ -3497,3 +3497,252 @@ tbody tr.row-paid:nth-child(even) {
     opacity: 0.045;
   }
 }
+
+/* =========================================================
+   Floating Blinking Share Button & Dynamic Share Modal
+   ========================================================= */
+.floating-share-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #059669 0%, #0ea5e9 52%, #4f46e5 100%);
+  background-size: 200% 200%;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(5, 150, 105, 0.36), 0 0 0 0 rgba(14, 165, 233, 0.55);
+  animation: shareBtnBlink 1.7s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.floating-share-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid rgba(16, 185, 129, 0.65);
+  pointer-events: none;
+  animation: sharePulseRing 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.floating-share-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 30px rgba(5, 150, 105, 0.45);
+}
+
+.floating-share-btn svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+@keyframes shareBtnBlink {
+  0%, 100% {
+    background-position: 0% 50%;
+    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.38), 0 0 0 0 rgba(16, 185, 129, 0.55);
+    filter: brightness(1);
+  }
+  50% {
+    background-position: 100% 50%;
+    box-shadow: 0 12px 32px rgba(79, 70, 229, 0.52), 0 0 18px rgba(14, 165, 233, 0.55);
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes sharePulseRing {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.85;
+  }
+  70%, 100% {
+    transform: scale(1.16, 1.32);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .floating-share-btn {
+    right: 14px;
+    bottom: 16px;
+    padding: 11px 15px;
+    font-size: 0.88rem;
+    gap: 6px;
+  }
+  .floating-share-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+.share-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.share-modal-backdrop.open {
+  display: flex;
+}
+
+.share-modal {
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  animation: modalFadeUp 0.22s ease-out;
+}
+
+@keyframes modalFadeUp {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.share-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #064e3b, #0f766e);
+  color: #ffffff;
+}
+
+.share-modal-head h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.share-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-modal-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.share-preview-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  aspect-ratio: 1200 / 630;
+}
+
+.share-preview-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.share-preview-status {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(6, 78, 59, 0.88);
+  color: #ecfdf5;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.share-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.share-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.share-action-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.share-btn-fb {
+  background: #1877f2;
+  color: #ffffff;
+}
+
+.share-btn-wa {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.share-btn-dl {
+  background: #f0fdf4;
+  color: #065f46;
+  border-color: #bbf7d0;
+}
+
+.share-btn-copy {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.share-btn-native {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  color: #ffffff;
+}
+
+@media (max-width: 480px) {
+  .share-actions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .floating-share-btn,
+  .share-modal-backdrop {
+    display: none !important;
+  }
+}

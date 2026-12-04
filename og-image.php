@@ -25,12 +25,18 @@ $totalPaid = (float)($summary['total_paid'] ?? 0);
 $totalDue = (float)($summary['total_due'] ?? 0);
 $todayBn = format_bn_date(date('Y-m-d'));
 
+$projRow = $pdo->query("SELECT title, target_amount FROM projects ORDER BY id ASC LIMIT 1")->fetch() ?: [];
+$projectTitle = (string)($projRow['title'] ?? 'এলাকার সার্বিক উন্নয়ন কর্মকাণ্ড');
+$targetAmount = (float)($projRow['target_amount'] ?? 0);
+$pct = $targetAmount > 0 ? min(100, ($totalPaid / $targetAmount) * 100) : 0;
+$pctLabel = ($pct > 0 && $pct < 1) ? number_format($pct, 1) : (string)round($pct);
+
 $cacheDir = __DIR__ . '/cache';
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0775, true);
 }
 
-$hash = md5($totalCount . '|' . $totalPledged . '|' . $totalPaid . '|' . $totalDue . '|' . date('Y-m-d'));
+$hash = md5($totalCount . '|' . $totalPledged . '|' . $totalPaid . '|' . $totalDue . '|' . $projectTitle . '|' . $targetAmount . '|' . date('Y-m-d'));
 $cachedPng = $cacheDir . '/og-' . $hash . '.png';
 
 if (is_file($cachedPng) && filesize($cachedPng) > 1000) {
@@ -84,7 +90,10 @@ if (PHP_OS_FAMILY === 'Windows' && is_file($edgePath)) {
     <div class="top">
       <div class="brand-row">
         <img src="file:///' . $logoPng . '">
-        <div class="pill">এলাকার সার্বিক উন্নয়ন কর্মকাণ্ড</div>
+        <div>
+          <div class="pill">উদ্যোগ: ' . htmlspecialchars($projectTitle, ENT_QUOTES, 'UTF-8') . '</div>
+          <div style="font-size:20px;color:#e0f2fe;margin-top:6px;">লক্ষ্যমাত্রা: ' . htmlspecialchars(format_taka($targetAmount), ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars(bn_digits($pctLabel), ENT_QUOTES, 'UTF-8') . '% অর্জিত)</div>
+        </div>
       </div>
       <div class="date">তারিখ: ' . htmlspecialchars($todayBn, ENT_QUOTES, 'UTF-8') . '</div>
     </div>
@@ -106,7 +115,10 @@ if (PHP_OS_FAMILY === 'Windows' && is_file($edgePath)) {
       </div>
     </div>
     <div class="bottom">
-      <div class="title">মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল: সর্বশেষ অবস্থা</div>
+      <div>
+        <div class="title">মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল</div>
+        <div style="font-size:21px;color:#d1fae5;margin-top:4px;">আসুন, এলাকার নিরাপত্তা ও উন্নয়নে আপনিও অংশগ্রহণ করুন</div>
+      </div>
       <div class="domain">modhupur.mgmynul.com</div>
     </div>
     </body></html>';
