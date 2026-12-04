@@ -122,12 +122,12 @@ require __DIR__ . '/includes/public_header.php';
     </div>
 
     <div class="hero-spotlight <?= $heroPct < 25 ? 'is-warning' : '' ?>" id="heroSpotlight">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+      <div class="spotlight-top">
         <span class="hero-spotlight-label" style="margin-bottom:0;">সর্বমোট তালিকাভুক্ত তহবিল</span>
         <span class="live-pill" id="heroLivePill"><span class="live-dot"></span>লাইভ</span>
       </div>
       <div class="hero-spotlight-amount" id="heroTotalPledged" data-count-to="<?= (float)$totalPledged ?>" data-suffix=" ৳"><?= format_taka($totalPledged) ?></div>
-      <div style="margin-top:12px;">
+      <div class="spotlight-progress">
         <div style="display:flex;justify-content:space-between;font-size:.86rem;color:#475569;margin-bottom:5px;">
           <span>লক্ষ্যমাত্রা অগ্রগতি</span>
           <strong id="heroTargetText" style="color:#0f172a;"><span id="heroPctNum" data-count-to="<?= (float)$heroPct ?>" data-decimals="<?= ($heroPct > 0 && $heroPct < 1) ? 1 : 0 ?>" data-suffix="%"><?= bn_digits($heroPctLabel) ?>%</span> / <?= format_taka($totalTarget) ?></strong>
@@ -372,7 +372,7 @@ require __DIR__ . '/includes/public_header.php';
         <button type="button" id="loadMoreBtn" class="btn btn-outline">আরও দেখুন</button>
       </div>
 
-      <div class="print-only" style="margin-top:16px;font-size:9pt;color:#475569;display:flex;justify-content:space-between;">
+      <div class="print-only print-footer-row" style="margin-top:16px;font-size:9pt;color:#475569;">
         <span><?= e($settings['site_title']) ?></span>
         <span>ডেভেলপার: MG Mynul (facebook.com/mgmynul)</span>
       </div>

@@ -404,12 +404,26 @@ a {
 .hero-spotlight {
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(145deg, #ffffff 0%, #f0fdfa 55%, #eef2ff 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 20px;
   padding: 24px 26px;
   box-shadow: 0 22px 48px rgba(6, 78, 59, 0.34), 0 0 0 4px rgba(251, 191, 36, 0.25);
   color: var(--text);
+}
+
+.spotlight-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.spotlight-progress {
+  margin-top: 12px;
 }
 
 .hero-spotlight::before {
@@ -463,12 +477,13 @@ a {
   font-size: clamp(2.25rem, 4.2vw, 3.2rem);
   font-weight: 700;
   line-height: 1.12;
-  background: linear-gradient(120deg, #065f46 0%, #0284c7 45%, #4338ca 75%, #065f46 100%);
-  background-size: 200% auto;
-  animation: shimmerText 4.5s linear infinite;
+  background: linear-gradient(110deg, #065f46 0%, #0284c7 35%, #ffffff 50%, #4338ca 65%, #065f46 100%);
+  background-size: 250% auto;
+  animation: shimmerText 3.2s linear infinite;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.14));
 }
 
 .hero-spotlight.is-warning {
@@ -487,12 +502,13 @@ a {
 }
 
 .hero-spotlight.is-warning .hero-spotlight-amount {
-  background: linear-gradient(120deg, #b45309 0%, #dc2626 35%, #f59e0b 65%, #b45309 100%);
-  background-size: 220% auto;
-  animation: shimmerText 3.4s linear infinite;
+  background: linear-gradient(110deg, #9a3412 0%, #dc2626 32%, #fbbf24 45%, #fffbeb 50%, #fbbf24 55%, #dc2626 68%, #9a3412 100%);
+  background-size: 260% auto;
+  animation: shimmerText 2.7s linear infinite;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  filter: drop-shadow(0 3px 10px rgba(217, 119, 6, 0.25));
 }
 
 .warning-note {
@@ -1311,10 +1327,11 @@ tbody tr.clickable-row {
 .footer-inner {
   padding: 22px 0;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  text-align: center;
+  gap: 6px;
 }
 
 .nav-toggle {
@@ -1500,6 +1517,35 @@ tbody tr.clickable-row {
   .choice-cards {
     grid-template-columns: 1fr;
   }
+  .hero-spotlight {
+    text-align: center;
+    padding: 22px 18px;
+  }
+  .hero-spotlight .hero-spotlight-amount {
+    order: 1;
+    font-size: 3.1rem;
+    text-align: center;
+    margin: 2px 0 6px;
+  }
+  .hero-spotlight .spotlight-top {
+    order: 2;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .hero-spotlight .hero-spotlight-label {
+    font-size: 1.06rem;
+  }
+  .hero-spotlight .spotlight-progress {
+    order: 3;
+    text-align: left;
+  }
+  .hero-spotlight .warning-note {
+    order: 4;
+    justify-content: center;
+    text-align: center;
+  }
   .form-grid {
     grid-template-columns: 1fr;
   }
@@ -1550,6 +1596,10 @@ tbody tr.clickable-row {
   }
   .print-only {
     display: block !important;
+  }
+  .print-only.print-footer-row {
+    display: flex !important;
+    justify-content: space-between;
   }
   .card {
     border: none !important;
