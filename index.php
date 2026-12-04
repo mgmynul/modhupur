@@ -56,6 +56,7 @@ $sortSeed = (string)random_int(100000, 999999);
 $contribStmt = $pdo->prepare("
     SELECT
         c.id, c.project_id, c.serial_no, c.member_name, c.amount, c.status, c.paid_date,
+        c.created_at,
         COALESCE(NULLIF(p.short_title, ''), p.title) AS project_short
     FROM contributions c
     INNER JOIN projects p ON p.id = c.project_id
@@ -64,6 +65,16 @@ $contribStmt = $pdo->prepare("
 ");
 $contribStmt->execute([':seed' => $sortSeed]);
 $contributions = $contribStmt->fetchAll();
+
+$newIds = $pdo->query("
+    SELECT id FROM contributions
+    WHERE approval_status = 'অনুমোদিত'
+      AND id > 35
+      AND created_at >= DATE_SUB(NOW(), INTERVAL 3 DAY)
+    ORDER BY id DESC
+    LIMIT 10
+")->fetchAll(PDO::FETCH_COLUMN);
+$newIdMap = array_flip(array_map('intval', $newIds));
 
 $ogVersion = md5($totalPaid . '|' . $totalPledged . '|' . $totalDue . '|' . $totalCount);
 $ogTitle = 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল: সর্বশেষ অবস্থা';
@@ -398,11 +409,12 @@ require __DIR__ . '/includes/public_header.php';
               <?php foreach ($contributions as $idx => $row): ?>
                 <?php
                   $isPaid = $row['status'] === 'জমা';
+                  $isNewEntry = isset($newIdMap[(int)$row['id']]);
                   $displaySerial = $idx + 1;
                   $bnDate = format_bn_date($row['paid_date']);
                 ?>
                 <tr
-                  class="clickable-row print-match"
+                  class="clickable-row print-match <?= $isPaid ? 'row-paid' : '' ?>"
                   data-id="<?= (int)$row['id'] ?>"
                   data-name="<?= e(mb_strtolower($row['member_name'], 'UTF-8')) ?>"
                   data-status="<?= e($row['status']) ?>"
@@ -420,7 +432,7 @@ require __DIR__ . '/includes/public_header.php';
                   <td class="col-serial text-center" style="color:var(--muted);font-weight:700;"><?= bn_digits($displaySerial) ?></td>
                   <td class="col-name">
                     <span class="mobile-only" style="color:var(--muted);font-weight:700;"><?= bn_digits($displaySerial) ?>. </span>
-                    <strong><?= e($row['member_name']) ?></strong>
+                    <strong><?= e($row['member_name']) ?></strong><?php if ($isNewEntry): ?><sup class="new-entry-badge">নতুন</sup><?php endif; ?>
                   </td>
                   <td class="col-project">
                     <span class="short-tag"><?= e($row['project_short']) ?></span>
@@ -642,11 +654,14 @@ require __DIR__ . '/includes/public_header.php';
     tr.dataset.project = String(it.project_id);
     tr.dataset.amount = String(it.amount);
     tr.dataset.detail = detailStr;
+    tr.classList.toggle('row-paid', isPaid);
 
-    if (!tr.children.length || changed) {
+    const newBadge = it.is_new ? '<sup class="new-entry-badge">নতুন</sup>' : '';
+    if (!tr.children.length || changed || tr.dataset.isNew !== (it.is_new ? '1' : '0')) {
+      tr.dataset.isNew = it.is_new ? '1' : '0';
       tr.innerHTML = `
         <td class="col-serial text-center" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}</td>
-        <td class="col-name"><span class="mobile-only" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}. </span><strong>${escapeHtml(it.name)}</strong></td>
+        <td class="col-name"><span class="mobile-only" style="color:var(--muted);font-weight:700;">${escapeHtml(it.serial_bn)}. </span><strong>${escapeHtml(it.name)}</strong>${newBadge}</td>
         <td class="col-project"><span class="short-tag">${escapeHtml(it.project_short)}</span></td>
         <td class="col-amount text-right"><strong>${escapeHtml(it.amount_fmt)}</strong></td>
         <td class="col-mobile-meta">${metaLine}</td>

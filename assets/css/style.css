@@ -2158,6 +2158,46 @@ tbody tr.clickable-row {
   transform: translateY(-1px);
 }
 
+.new-entry-badge {
+  display: inline-block;
+  vertical-align: super;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.35;
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.28);
+  animation: newBadgePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes newBadgePulse {
+  0%, 100% { transform: translateY(0); box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25); }
+  50% { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(225, 29, 72, 0.45); }
+}
+
+.row-paid {
+  background: linear-gradient(
+    110deg,
+    rgba(236, 253, 245, 0.72) 0%,
+    rgba(209, 250, 229, 0.92) 38%,
+    rgba(255, 255, 255, 0.94) 50%,
+    rgba(209, 250, 229, 0.92) 62%,
+    rgba(236, 253, 245, 0.72) 100%
+  );
+  background-size: 240% 100%;
+  animation: paidRowSheen 5.2s ease-in-out infinite;
+  box-shadow: inset 3px 0 0 #10b981;
+}
+
+@keyframes paidRowSheen {
+  0% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+
 .print-label-short {
   display: none;
 }
@@ -2482,7 +2522,47 @@ tbody tr.clickable-row {
   .modal-backdrop {
     display: none !important;
   }
-  .print-label-short {
+  .new-entry-badge {
+  display: inline-block;
+  vertical-align: super;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.35;
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.28);
+  animation: newBadgePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes newBadgePulse {
+  0%, 100% { transform: translateY(0); box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25); }
+  50% { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(225, 29, 72, 0.45); }
+}
+
+.row-paid {
+  background: linear-gradient(
+    110deg,
+    rgba(236, 253, 245, 0.72) 0%,
+    rgba(209, 250, 229, 0.92) 38%,
+    rgba(255, 255, 255, 0.94) 50%,
+    rgba(209, 250, 229, 0.92) 62%,
+    rgba(236, 253, 245, 0.72) 100%
+  );
+  background-size: 240% 100%;
+  animation: paidRowSheen 5.2s ease-in-out infinite;
+  box-shadow: inset 3px 0 0 #10b981;
+}
+
+@keyframes paidRowSheen {
+  0% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+
+.print-label-short {
   display: none;
 }
 
@@ -2568,7 +2648,8 @@ tbody tr.clickable-row {
     display: none !important;
   }
   .mobile-cards-table td.col-mobile-meta,
-  .mobile-only {
+  .mobile-only,
+  .new-entry-badge {
     display: none !important;
   }
 }
@@ -2649,7 +2730,47 @@ tbody tr.clickable-row {
   .search-box.list-search-box .print-label-full {
     display: none;
   }
-  .search-box.list-search-box .print-label-short {
+  .search-box.list-search-box .new-entry-badge {
+  display: inline-block;
+  vertical-align: super;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.35;
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.28);
+  animation: newBadgePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes newBadgePulse {
+  0%, 100% { transform: translateY(0); box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25); }
+  50% { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(225, 29, 72, 0.45); }
+}
+
+.row-paid {
+  background: linear-gradient(
+    110deg,
+    rgba(236, 253, 245, 0.72) 0%,
+    rgba(209, 250, 229, 0.92) 38%,
+    rgba(255, 255, 255, 0.94) 50%,
+    rgba(209, 250, 229, 0.92) 62%,
+    rgba(236, 253, 245, 0.72) 100%
+  );
+  background-size: 240% 100%;
+  animation: paidRowSheen 5.2s ease-in-out infinite;
+  box-shadow: inset 3px 0 0 #10b981;
+}
+
+@keyframes paidRowSheen {
+  0% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+
+.print-label-short {
     display: inline;
   }
   .card {

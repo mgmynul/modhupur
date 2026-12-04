@@ -93,6 +93,16 @@ $rowsStmt = $pdo->prepare("
 $rowsStmt->execute([':seed' => $sortSeed]);
 $rows = $rowsStmt->fetchAll();
 
+$newIds = $pdo->query("
+    SELECT id FROM contributions
+    WHERE approval_status = 'অনুমোদিত'
+      AND id > 35
+      AND created_at >= DATE_SUB(NOW(), INTERVAL 3 DAY)
+    ORDER BY id DESC
+    LIMIT 10
+")->fetchAll(PDO::FETCH_COLUMN);
+$newIdMap = array_flip(array_map('intval', $newIds));
+
 $items = [];
 foreach ($rows as $idx => $r) {
     $serial = $idx + 1;
@@ -107,6 +117,7 @@ foreach ($rows as $idx => $r) {
         'amount_fmt' => format_taka($r['amount']),
         'status' => $r['status'],
         'date_bn' => format_bn_date($r['paid_date']),
+        'is_new' => isset($newIdMap[(int)$r['id']]),
     ];
 }
 
