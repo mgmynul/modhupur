@@ -98,12 +98,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $bkashErrorDetails['payment_id'] = '';
         }
     } else {
-        // Offline cash in hand OR pay later pledge
-        $autoApprove = ($settings['auto_approve_online'] ?? '0') === '1';
-        $approvalStatus = $autoApprove ? 'অনুমোদিত' : 'অপেক্ষমাণ';
+        // Offline cash in hand OR pay later pledge: ALWAYS goes to admin review before appearing on public list
+        $approvalStatus = 'অপেক্ষমাণ';
         $maxSerial = (int)$pdo->query('SELECT COALESCE(MAX(serial_no), 0) FROM contributions')->fetchColumn();
         $serialNo = $maxSerial + 1;
         $methodLabel = $payMode === 'cash_hand' ? 'সরাসরি হাতে জমা' : 'পরবর্তীতে পেমেন্ট';
+
+        $projTitleStmt = $pdo->prepare('SELECT title FROM projects WHERE id = :pid LIMIT 1');
+        $projTitleStmt->execute([':pid' => $projectId]);
+        $projectTitle = (string)($projTitleStmt->fetchColumn() ?: 'উন্নয়ন প্রকল্প');
 
         $stmt = $pdo->prepare(
             "INSERT INTO contributions (project_id, serial_no, member_name, amount, status, phone, note, payment_method, source, approval_status, paid_date)
@@ -122,15 +125,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         $newId = (int)$pdo->lastInsertId();
-        $offlineReceipt = [
+        $_SESSION['offline_receipt'] = [
             'id' => 'MD-' . str_pad((string)$newId, 4, '0', STR_PAD_LEFT),
             'name' => $memberName,
+            'phone' => $cleanPhone,
+            'project' => $projectTitle,
             'amount' => format_taka($amount),
             'method' => $methodLabel,
+            'note' => $note,
             'approval' => $approvalStatus,
             'date' => format_bn_date(date('Y-m-d')),
         ];
+        redirect(base_url('contribute.php?submitted=1'));
     }
+}
+
+if (!empty($_GET['submitted']) && !empty($_SESSION['offline_receipt'])) {
+    $offlineReceipt = $_SESSION['offline_receipt'];
+    unset($_SESSION['offline_receipt']);
 }
 
 $pageTitle = 'অংশগ্রহণ করুন — ' . $settings['site_title'];
@@ -174,20 +186,49 @@ require __DIR__ . '/includes/public_header.php';
     <?php endif; ?>
 
     <?php if ($offlineReceipt): ?>
-      <div class="card watermark-card" style="border-top:5px solid var(--teal);margin-bottom:20px;">
-        <div class="alert alert-success" style="margin-bottom:14px;">
-          আপনার অংশগ্রহণের তথ্য সাদরে গৃহীত হয়েছে!
-          <?= $offlineReceipt['approval'] === 'অনুমোদিত' ? 'মূল তালিকায় যুক্ত করা হয়েছে।' : 'অ্যাডমিন যাচাইয়ের পরপরই লাইভ তালিকায় যুক্ত হবে।' ?>
+      <div class="card watermark-card success-celebration-card" style="margin-bottom:20px;">
+        <div class="success-hero-banner">
+          <div class="success-anim-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline class="success-check-path" points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:1.3rem;color:#065f46;font-weight:700;">
+            জাযাকাল্লাহু খাইরান! আপনার আবেদনটি সফলভাবে সাবমিট হয়েছে
+          </h2>
+          <p style="margin:0;font-size:.94rem;color:var(--text-secondary);line-height:1.6;">
+            আপনি আমাদের <strong><?= e($settings['site_title']) ?></strong>-এ অংশগ্রহণ করতে আগ্রহী জেনে আমরা অত্যন্ত আনন্দিত ও কৃতজ্ঞ।
+          </p>
         </div>
+
+        <div class="admin-contact-notice">
+          <div style="font-size:.9rem;color:#0f172a;line-height:1.58;">
+            <strong style="color:#0f766e;">পরবর্তী ধাপ: অ্যাডমিন যোগাযোগ ও অনুমোদন</strong><br>
+            আমাদের একজন দায়িত্বশীল অ্যাডমিন শীঘ্রই আপনার মোবাইল নম্বরে (<strong><?= e($offlineReceipt['phone']) ?></strong>) যোগাযোগ করে তথ্য যাচাই ও অনুমোদন করবেন। অনুমোদনের পরপরই আপনার নাম মূল তালিকায় প্রদর্শিত হবে।
+          </div>
+        </div>
+
+        <div style="font-weight:700;font-size:.94rem;color:var(--text);margin-bottom:8px;">আপনার প্রদত্ত তথ্যের বিস্তারিত রিভিউ:</div>
         <div class="detail-list">
-          <div class="detail-row"><span>রসিদ নম্বর</span><strong><?= e($offlineReceipt['id']) ?></strong></div>
+          <div class="detail-row"><span>আবেদন নম্বর</span><strong><?= e($offlineReceipt['id']) ?></strong></div>
           <div class="detail-row"><span>অংশগ্রহণকারীর নাম</span><strong><?= e($offlineReceipt['name']) ?></strong></div>
-          <div class="detail-row"><span>টাকার পরিমাণ</span><strong><?= e($offlineReceipt['amount']) ?></strong></div>
-          <div class="detail-row"><span>পেমেন্ট মাধ্যম</span><span class="badge badge-status"><?= e($offlineReceipt['method']) ?></span></div>
-          <div class="detail-row"><span>তারিখ</span><strong><?= e($offlineReceipt['date']) ?></strong></div>
+          <div class="detail-row"><span>মোবাইল নম্বর</span><strong><?= e($offlineReceipt['phone']) ?></strong></div>
+          <div class="detail-row"><span>প্রজেক্ট / কর্মকাণ্ড</span><strong><?= e($offlineReceipt['project']) ?></strong></div>
+          <div class="detail-row"><span>টাকার পরিমাণ</span><strong style="color:#047857;font-size:1.05rem;"><?= e($offlineReceipt['amount']) ?></strong></div>
+          <div class="detail-row"><span>পেমেন্ট পদ্ধতি</span><span class="badge badge-status"><?= e($offlineReceipt['method']) ?></span></div>
+          <?php if (!empty($offlineReceipt['note'])): ?>
+            <div class="detail-row"><span>মন্তব্য / পাড়া</span><strong><?= e($offlineReceipt['note']) ?></strong></div>
+          <?php endif; ?>
+          <div class="detail-row">
+            <span>বর্তমান অবস্থা</span>
+            <span class="pending-pulse-badge"><span class="pending-pulse-dot"></span>অ্যাডমিন অনুমোদনের অপেক্ষায়</span>
+          </div>
+          <div class="detail-row"><span>আবেদনের তারিখ</span><strong><?= e($offlineReceipt['date']) ?></strong></div>
         </div>
-        <div style="margin-top:16px;">
-          <a href="<?= e(base_url('#list')) ?>" class="btn btn-primary">মূল তালিকায় যান</a>
+
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="<?= e(base_url()) ?>" class="btn btn-primary">হোম পেজ ও মূল তালিকা দেখুন</a>
+          <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-outline">নতুন আবেদন করুন</a>
         </div>
       </div>
     <?php endif; ?>
@@ -206,6 +247,7 @@ require __DIR__ . '/includes/public_header.php';
       </div>
     <?php endif; ?>
 
+    <?php if (!$offlineReceipt && !$successReceipt): ?>
     <div class="contrib-motto-strip" style="background:linear-gradient(135deg,#f0fdfa,#eef2ff);border:1px solid #99f6e4;border-left:4px solid #0d9488;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <span style="font-weight:700;font-size:.88rem;color:#0f766e;">একতাই বল — মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল</span>
       <span style="font-size:.78rem;color:var(--muted);">সকল অবদান সরাসরি তহবিলে যুক্ত হয়</span>
@@ -333,12 +375,13 @@ require __DIR__ . '/includes/public_header.php';
           <div class="mobile-step-actions" style="border-top:none;padding-top:10px;margin-top:6px;">
             <button type="button" class="btn btn-outline btn-sm" onclick="goWizardStep(2)">← পূর্ববর্তী ধাপে ফিরুন</button>
           </div>
-          <p style="margin:10px 0 0;font-size:.82rem;color:var(--muted);text-align:center;">
-            আপনার মোবাইল নম্বর জনসম্মুখে প্রকাশ করা হবে না, শুধুমাত্র অ্যাডমিন প্যানেলে সংরক্ষিত থাকবে
-          </p>
-        </div>
+        <p style="margin:10px 0 0;font-size:.82rem;color:var(--muted);text-align:center;">
+          আপনার মোবাইল নম্বর জনসম্মুখে প্রকাশ করা হবে না, শুধুমাত্র অ্যাডমিন প্যানেলে সংরক্ষিত থাকবে
+        </p>
       </div>
+    </div>
     </form>
+    <?php endif; ?>
   </div>
 </section>
 

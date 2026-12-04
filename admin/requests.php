@@ -10,11 +10,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = (string)($_POST['action'] ?? '');
     $id = (int)($_POST['id'] ?? 0);
 
-    if ($id > 0 && ($action === 'approve_online' || $action === 'reject_online')) {
-        $newApp = $action === 'approve_online' ? 'অনুমোদিত' : 'বাতিল';
-        $pdo->prepare('UPDATE contributions SET approval_status = :app WHERE id = :id')
-            ->execute([':app' => $newApp, ':id' => $id]);
-        set_flash('success', $action === 'approve_online' ? 'অনলাইন আবেদনটি অনুমোদন করে মূল তালিকায় যুক্ত করা হয়েছে।' : 'আবেদনটি বাতিল করা হয়েছে।');
+    if ($id > 0 && ($action === 'approve_online' || $action === 'approve_paid_online' || $action === 'reject_online')) {
+        if ($action === 'approve_paid_online') {
+            $pdo->prepare("UPDATE contributions SET approval_status = 'অনুমোদিত', status = 'জমা', paid_date = :d WHERE id = :id")
+                ->execute([':d' => date('Y-m-d'), ':id' => $id]);
+            set_flash('success', 'অনলাইন আবেদনটি জমা হিসেবে অনুমোদন করে মূল তালিকায় যুক্ত করা হয়েছে।');
+        } else {
+            $newApp = $action === 'approve_online' ? 'অনুমোদিত' : 'বাতিল';
+            $pdo->prepare('UPDATE contributions SET approval_status = :app WHERE id = :id')
+                ->execute([':app' => $newApp, ':id' => $id]);
+            set_flash('success', $action === 'approve_online' ? 'অনলাইন আবেদনটি অনুমোদন করে মূল তালিকায় যুক্ত করা হয়েছে।' : 'আবেদনটি বাতিল করা হয়েছে।');
+        }
     } elseif ($id > 0 && $action === 'delete') {
         $pdo->prepare('DELETE FROM contributions WHERE id = :id')->execute([':id' => $id]);
         set_flash('success', 'আবেদনটি স্থায়ীভাবে মুছে ফেলা হয়েছে।');
@@ -72,6 +78,7 @@ $historyRows = $pdo->query("
                 <strong><?= e($pr['member_name']) ?></strong>
                 <div style="font-size:.82rem;color:var(--muted);">
                   মোবাইল: <?= e($pr['phone'] ?: '—') ?>
+                  <?= !empty($pr['trx_id']) ? ' · TrxID: ' . e($pr['trx_id']) : '' ?>
                   <?= !empty($pr['note']) ? ' · ' . e($pr['note']) : '' ?>
                 </div>
               </td>
@@ -83,9 +90,15 @@ $historyRows = $pdo->query("
               <td class="a-actions text-center" style="white-space:nowrap;">
                 <form method="POST" style="display:inline;">
                   <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                  <input type="hidden" name="action" value="approve_paid_online">
+                  <input type="hidden" name="id" value="<?= (int)$pr['id'] ?>">
+                  <button type="submit" class="btn btn-primary btn-sm">জমা ও অনুমোদন</button>
+                </form>
+                <form method="POST" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                   <input type="hidden" name="action" value="approve_online">
                   <input type="hidden" name="id" value="<?= (int)$pr['id'] ?>">
-                  <button type="submit" class="btn btn-primary btn-sm">অনুমোদন করুন</button>
+                  <button type="submit" class="btn btn-outline btn-sm">বকেয়া অনুমোদন</button>
                 </form>
                 <form method="POST" style="display:inline;" onsubmit="return confirm('আবেদনটি বাতিল করবেন?');">
                   <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">

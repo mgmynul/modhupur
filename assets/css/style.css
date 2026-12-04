@@ -363,7 +363,7 @@ a {
   position: absolute;
   inset: 0;
   opacity: 0.12;
-  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.1'%3E%3Ccircle cx='40' cy='40' r='26'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Cpath d='M40 4 L48 32 L76 40 L48 48 L40 76 L32 48 L4 40 L32 32 Z'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.05'%3E%3Ccircle cx='40' cy='40' r='28' stroke-dasharray='4 3'/%3E%3Crect x='22' y='22' width='36' height='36' rx='2'/%3E%3Crect x='22' y='22' width='36' height='36' rx='2' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 80px 80px;
   animation: alponaDrift 28s linear infinite;
   pointer-events: none;
@@ -795,31 +795,46 @@ a {
 }
 
 .kpi-label {
+  position: relative;
+  z-index: 2;
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--muted);
 }
 
 .kpi-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  position: absolute;
+  right: -10px;
+  bottom: -14px;
+  width: 84px;
+  height: 84px;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
+  opacity: 0.13;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.kpi-card:hover .kpi-icon {
+  transform: rotate(-4deg) scale(1.06);
+  opacity: 0.19;
 }
 
 .kpi-icon svg {
-  width: 18px;
-  height: 18px;
+  width: 100%;
+  height: 100%;
 }
 
-.kpi-card.paid .kpi-icon { background: #ecfdf5; color: #059669; }
-.kpi-card.total .kpi-icon { background: #eef2ff; color: #4f46e5; }
-.kpi-card.due .kpi-icon { background: #fff1f2; color: #e11d48; }
-.kpi-card.balance .kpi-icon { background: #fffbeb; color: #d97706; }
+.kpi-card.paid .kpi-icon { background: transparent; color: #059669; }
+.kpi-card.total .kpi-icon { background: transparent; color: #4f46e5; }
+.kpi-card.due .kpi-icon { background: transparent; color: #e11d48; }
+.kpi-card.balance .kpi-icon { background: transparent; color: #d97706; }
 
 .kpi-value {
+  position: relative;
+  z-index: 2;
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.2;
@@ -831,6 +846,8 @@ a {
 .kpi-card.balance .kpi-value { color: #b45309; }
 
 .kpi-meta {
+  position: relative;
+  z-index: 2;
   font-size: 0.84rem;
   color: var(--muted);
   margin-top: 3px;
@@ -1491,6 +1508,96 @@ tbody tr.clickable-row {
   to { transform: rotate(360deg); }
 }
 
+/* Animated Confirmation Page */
+.success-celebration-card {
+  border-top: 5px solid #0d9488;
+  animation: successPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes successPopIn {
+  0% { opacity: 0; transform: translateY(16px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.success-hero-banner {
+  text-align: center;
+  padding: 10px 8px 18px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 16px;
+}
+
+.success-anim-emblem {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ecfdf5, #ccfbf1);
+  display: grid;
+  place-items: center;
+  position: relative;
+  animation: emblemHalo 2.4s ease-in-out infinite;
+}
+
+@keyframes emblemHalo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.28); transform: scale(1); }
+  50% { box-shadow: 0 0 0 12px rgba(13, 148, 136, 0); transform: scale(1.04); }
+}
+
+.success-anim-emblem svg {
+  width: 38px;
+  height: 38px;
+  color: #059669;
+}
+
+.success-check-path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: checkStrokeDraw 0.65s ease-out 0.15s forwards;
+}
+
+@keyframes checkStrokeDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+.admin-contact-notice {
+  background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+  border: 1.5px solid #99f6e4;
+  border-left: 5px solid #0d9488;
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  animation: noticeFadeSlide 0.55s ease-out 0.2s both;
+}
+
+@keyframes noticeFadeSlide {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.pending-pulse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pending-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d97706;
+  animation: liveBlink 1.3s ease-in-out infinite;
+}
+
 .choice-card {
   position: relative;
   display: flex;
@@ -1530,6 +1637,10 @@ tbody tr.clickable-row {
 .btn-bkash:hover {
   filter: brightness(1.06);
   transform: translateY(-1px);
+}
+
+.print-label-short {
+  display: none;
 }
 
 .print-only {
@@ -1662,10 +1773,12 @@ tbody tr.clickable-row {
   .hero-text-col > h1 {
     order: 1;
     margin-bottom: 4px;
+    text-align: center;
   }
   .hero-text-col > p {
     order: 2;
     margin-bottom: 14px;
+    text-align: center;
   }
   .hero-layout:has(.hero-text-col) > .hero-spotlight {
     order: 3;
@@ -1851,7 +1964,11 @@ tbody tr.clickable-row {
   .modal-backdrop {
     display: none !important;
   }
-  .print-only {
+  .print-label-short {
+  display: none;
+}
+
+.print-only {
     display: block !important;
   }
   .print-only.print-footer-row {
@@ -1958,6 +2075,13 @@ tbody tr.clickable-row {
   .kpi-card {
     padding: 13px;
   }
+  .kpi-icon {
+    width: 64px;
+    height: 64px;
+    right: -8px;
+    bottom: -10px;
+    opacity: 0.12;
+  }
   .kpi-value {
     font-size: 1.28rem;
   }
@@ -1968,6 +2092,46 @@ tbody tr.clickable-row {
   .search-box .input-icon-wrap,
   .search-box .select {
     width: 100% !important;
+  }
+  .search-box.list-search-box {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+    width: 100%;
+  }
+  .search-box.list-search-box .input-icon-wrap {
+    width: 100% !important;
+    min-width: 0;
+  }
+  .search-box.list-search-box .input-icon-wrap svg {
+    left: 9px;
+    width: 14px;
+    height: 14px;
+  }
+  .search-box.list-search-box .input {
+    padding: 8px 8px 8px 28px;
+    font-size: 0.82rem;
+    min-width: 0;
+  }
+  .search-box.list-search-box .select {
+    width: 100% !important;
+    min-width: 0;
+    padding: 8px 22px 8px 8px;
+    font-size: 0.82rem;
+  }
+  .search-box.list-search-box .list-print-btn {
+    width: auto !important;
+    padding: 8px 9px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .search-box.list-search-box .print-label-full {
+    display: none;
+  }
+  .search-box.list-search-box .print-label-short {
+    display: inline;
   }
   .card {
     padding: 15px;
@@ -2537,10 +2701,11 @@ tbody tr.clickable-row {
   }
 }
 
-/* Subtle Cropped Logo Watermarks */
+/* Subtle Unclipped Logo Watermarks */
 .watermark-section {
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .watermark-section > .container {
@@ -2551,14 +2716,14 @@ tbody tr.clickable-row {
 .watermark-section::after {
   content: "";
   position: absolute;
-  width: 540px;
-  height: 540px;
-  left: -225px;
-  top: 52%;
+  width: 310px;
+  height: 310px;
+  left: 28px;
+  top: 50%;
   transform: translateY(-50%);
   border-radius: 50%;
   background: url("../img/logo.png") center / contain no-repeat;
-  opacity: 0.055;
+  opacity: 0.05;
   filter: saturate(65%);
   pointer-events: none;
   z-index: 0;
@@ -2577,13 +2742,14 @@ tbody tr.clickable-row {
 .watermark-card::after {
   content: "";
   position: absolute;
-  width: 480px;
-  height: 480px;
-  right: -175px;
-  bottom: -175px;
+  width: 440px;
+  height: 440px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: url("../img/logo.png") center / contain no-repeat;
-  opacity: 0.052;
+  opacity: 0.045;
   filter: saturate(65%);
   pointer-events: none;
   z-index: 0;
@@ -2591,16 +2757,19 @@ tbody tr.clickable-row {
 
 @media (max-width: 768px) {
   .watermark-section::after {
-    width: 340px;
-    height: 340px;
-    left: -155px;
-    opacity: 0.05;
+    width: 240px;
+    height: 240px;
+    left: 50%;
+    top: 54%;
+    transform: translate(-50%, -50%);
+    opacity: 0.045;
   }
   .watermark-card::after {
-    width: 320px;
-    height: 320px;
-    right: -125px;
-    bottom: -125px;
-    opacity: 0.048;
+    width: 280px;
+    height: 280px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.042;
   }
 }

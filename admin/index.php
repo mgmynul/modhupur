@@ -32,6 +32,16 @@ $activeProject = $pdo->query("
 $targetAmount = (float)($activeProject['target_amount'] ?? 0);
 $totalPaid = (float)($summary['total_paid'] ?? 0);
 $targetPct = $targetAmount > 0 ? min(100, ($totalPaid / $targetAmount) * 100) : 0;
+
+$recentTxRows = $pdo->query("
+    SELECT c.id, c.member_name, c.phone, c.amount, c.status, c.payment_method, c.trx_id, c.approval_status, c.paid_date, c.created_at,
+           COALESCE(NULLIF(p.short_title, ''), p.title) AS project_short
+    FROM contributions c
+    INNER JOIN projects p ON p.id = c.project_id
+    WHERE c.trx_id IS NOT NULL OR c.source = 'online' OR c.status = 'জমা'
+    ORDER BY c.id DESC
+    LIMIT 15
+")->fetchAll();
 ?>
 
 <!-- Statistics / KPIs directly on top -->
@@ -191,7 +201,7 @@ $targetPct = $targetAmount > 0 ? min(100, ($totalPaid / $targetAmount) * 100) : 
 <?php endif; ?>
 
 <?php if ($activeProject): ?>
-  <section class="card watermark-card" style="padding:16px 20px;">
+  <section class="card watermark-card" style="margin-bottom:20px;padding:16px 20px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
       <div>
         <strong style="font-size:.96rem;color:var(--text);">প্রধান চলমান প্রজেক্ট: <?= e($activeProject['title']) ?></strong>
@@ -207,5 +217,79 @@ $targetPct = $targetAmount > 0 ? min(100, ($totalPaid / $targetAmount) * 100) : 
     </div>
   </section>
 <?php endif; ?>
+
+<!-- Recent Transactions & TrxID Verification -->
+<section class="card">
+  <div class="toolbar" style="margin-bottom:12px;">
+    <div>
+      <h2 class="section-title"><span class="section-title-accent"></span>সাম্প্রতিক লেনদেন ও ট্রানজ্যাকশন আইডি (TrxID)</h2>
+      <p class="section-sub">বিকাশ ও অনলাইন/জমা পেমেন্টগুলোর ট্রানজ্যাকশন আইডি, মোবাইল ও অবস্থা সহজেই যাচাই করুন</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <input type="search" id="dashTxSearch" class="input" placeholder="নাম, মোবাইল বা TrxID খুঁজুন..." style="width:220px;">
+      <a href="<?= e(base_url('admin/contributors.php')) ?>" class="btn btn-outline btn-sm">সব তালিকা →</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="admin-mobile-table">
+      <thead>
+        <tr>
+          <th>নাম ও মোবাইল</th>
+          <th>মাধ্যম ও TrxID</th>
+          <th class="text-right">টাকা</th>
+          <th class="text-center">অবস্থা ও অনুমোদন</th>
+          <th class="text-center">তারিখ</th>
+        </tr>
+      </thead>
+      <tbody id="dashTxBody">
+        <?php if (empty($recentTxRows)): ?>
+          <tr><td colspan="5" class="text-center" style="padding:20px;color:var(--muted);">এখনো কোনো লেনদেন রেকর্ড নেই।</td></tr>
+        <?php else: ?>
+          <?php foreach ($recentTxRows as $tx): ?>
+            <?php
+              $txSearchStr = mb_strtolower($tx['member_name'] . ' ' . ($tx['phone'] ?? '') . ' ' . ($tx['trx_id'] ?? '') . ' ' . ($tx['payment_method'] ?? ''), 'UTF-8');
+            ?>
+            <tr data-tx-search="<?= e($txSearchStr) ?>">
+              <td class="a-name">
+                <strong><?= e($tx['member_name']) ?></strong>
+                <div style="font-size:.82rem;color:var(--muted);">
+                  মোবাইল: <?= e($tx['phone'] ?: '—') ?> · <?= e($tx['project_short']) ?>
+                </div>
+              </td>
+              <td class="a-project">
+                <span class="short-tag"><?= e($tx['payment_method'] ?: 'অ্যাডমিন এন্ট্রি') ?></span>
+                <?php if (!empty($tx['trx_id'])): ?>
+                  <div style="font-size:.82rem;font-weight:700;color:#0f766e;margin-top:3px;">TrxID: <?= e($tx['trx_id']) ?></div>
+                <?php endif; ?>
+              </td>
+              <td class="a-amount text-right"><strong><?= format_taka($tx['amount']) ?></strong></td>
+              <td class="a-status text-center">
+                <span class="badge <?= $tx['status'] === 'জমা' ? 'badge-paid' : 'badge-due' ?>"><?= e($tx['status']) ?></span>
+                <div style="font-size:.76rem;color:var(--muted);margin-top:3px;"><?= e($tx['approval_status']) ?></div>
+              </td>
+              <td class="a-actions text-center" style="font-size:.84rem;color:var(--muted);">
+                <?= e(format_bn_date($tx['paid_date'])) ?>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  const dashTxSearch = document.getElementById('dashTxSearch');
+  if (dashTxSearch) {
+    const dashRows = Array.from(document.querySelectorAll('#dashTxBody tr[data-tx-search]'));
+    dashTxSearch.addEventListener('input', () => {
+      const q = dashTxSearch.value.trim().toLowerCase();
+      dashRows.forEach(r => {
+        r.style.display = (!q || (r.dataset.txSearch || '').includes(q)) ? '' : 'none';
+      });
+    });
+  }
+</script>
 
 <?php require_once __DIR__ . '/_footer.php'; ?>

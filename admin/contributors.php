@@ -163,7 +163,7 @@ $contributions = $pdo->query("
     </div>
     <div class="search-box">
       <a href="<?= e(base_url('admin/add.php')) ?>" class="btn btn-primary btn-sm">+ নতুন তালিকা যুক্ত</a>
-      <input type="search" id="adminSearch" class="input" placeholder="নাম বা মোবাইল খুঁজুন..." style="width:190px;">
+      <input type="search" id="adminSearch" class="input" placeholder="নাম, মোবাইল বা TrxID খুঁজুন..." style="width:210px;">
       <select id="adminStatusFilter" class="select" style="width:135px;">
         <option value="all">সব অবস্থা</option>
         <option value="জমা">জমা</option>
@@ -211,7 +211,7 @@ $contributions = $pdo->query("
             <?php foreach ($contributions as $row): ?>
               <?php $isPaid = $row['status'] === 'জমা'; ?>
               <tr
-                data-name="<?= e(mb_strtolower($row['member_name'] . ' ' . ($row['phone'] ?? ''), 'UTF-8')) ?>"
+                data-name="<?= e(mb_strtolower($row['member_name'] . ' ' . ($row['phone'] ?? '') . ' ' . ($row['trx_id'] ?? '') . ' ' . ($row['payment_method'] ?? ''), 'UTF-8')) ?>"
                 data-status="<?= e($row['status']) ?>"
               >
                 <td class="a-check text-center">

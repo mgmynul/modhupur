@@ -98,17 +98,22 @@ require __DIR__ . '/includes/public_header.php';
 <section class="hero">
   <div class="hero-pattern"></div>
   <svg class="hero-ornament" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="100" cy="100" r="90" stroke="white" stroke-width="1.5" stroke-dasharray="6 6"/>
-    <circle cx="100" cy="100" r="68" stroke="white" stroke-width="1.5"/>
-    <circle cx="100" cy="100" r="42" stroke="white" stroke-width="1.5"/>
-    <path d="M100 10 L118 82 L190 100 L118 118 L100 190 L82 118 L10 100 L82 82 Z" stroke="white" stroke-width="1.5"/>
-    <path d="M36 36 L94 86 L164 36 L114 94 L164 164 L106 114 L36 164 L86 106 Z" stroke="white" stroke-width="1.2"/>
-    <circle cx="100" cy="100" r="10" fill="white"/>
+    <circle cx="100" cy="100" r="90" stroke="white" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <circle cx="100" cy="100" r="82" stroke="white" stroke-width="1.2"/>
+    <rect x="44" y="44" width="112" height="112" rx="4" stroke="white" stroke-width="1.5"/>
+    <rect x="44" y="44" width="112" height="112" rx="4" stroke="white" stroke-width="1.5" transform="rotate(45 100 100)"/>
+    <circle cx="100" cy="100" r="46" stroke="white" stroke-width="1.3" stroke-dasharray="4 4"/>
+    <rect x="70" y="70" width="60" height="60" rx="2" stroke="white" stroke-width="1.2"/>
+    <rect x="70" y="70" width="60" height="60" rx="2" stroke="white" stroke-width="1.2" transform="rotate(45 100 100)"/>
+    <circle cx="100" cy="100" r="14" stroke="white" stroke-width="1.4"/>
+    <circle cx="100" cy="100" r="5" fill="white"/>
   </svg>
   <svg class="hero-ornament-left" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="100" cy="100" r="88" stroke="white" stroke-width="1.5" stroke-dasharray="5 5"/>
-    <circle cx="100" cy="100" r="56" stroke="white" stroke-width="1.4"/>
-    <path d="M100 16 L114 86 L184 100 L114 114 L100 184 L86 114 L16 100 L86 86 Z" stroke="white" stroke-width="1.3"/>
+    <circle cx="100" cy="100" r="86" stroke="white" stroke-width="1.4" stroke-dasharray="5 5"/>
+    <rect x="46" y="46" width="108" height="108" rx="4" stroke="white" stroke-width="1.4"/>
+    <rect x="46" y="46" width="108" height="108" rx="4" stroke="white" stroke-width="1.4" transform="rotate(45 100 100)"/>
+    <circle cx="100" cy="100" r="34" stroke="white" stroke-width="1.3"/>
+    <circle cx="100" cy="100" r="6" fill="white"/>
   </svg>
   <div class="container hero-layout">
     <div class="hero-text-col">
@@ -201,8 +206,9 @@ require __DIR__ . '/includes/public_header.php';
 
 <div class="alpona-divider">
   <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16 Z" stroke="#0d9488" stroke-width="1.6" fill="#ccfbf1"/>
-    <circle cx="20" cy="20" r="3.5" fill="#e11d48"/>
+    <rect x="9" y="9" width="22" height="22" rx="1.5" stroke="#0d9488" stroke-width="1.5" fill="#ccfbf1"/>
+    <rect x="9" y="9" width="22" height="22" rx="1.5" stroke="#0d9488" stroke-width="1.5" fill="#ccfbf1" fill-opacity="0.7" transform="rotate(45 20 20)"/>
+    <circle cx="20" cy="20" r="4" fill="#0f766e"/>
   </svg>
 </div>
 
@@ -277,10 +283,10 @@ require __DIR__ . '/includes/public_header.php';
             দেখানো হচ্ছে: <?= bn_digits(min(20, $totalCount)) ?> / <?= bn_digits($totalCount) ?> জন
           </p>
         </div>
-        <div class="search-box">
+        <div class="search-box list-search-box">
           <div class="input-icon-wrap" style="width:210px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="searchInput" class="input" placeholder="নাম দিয়ে খুঁজুন...">
+            <input type="search" id="searchInput" class="input" placeholder="নাম খুঁজুন...">
           </div>
           <select id="projectFilter" class="select" style="width:170px;">
             <option value="all">সকল কর্মকাণ্ড</option>
@@ -288,9 +294,10 @@ require __DIR__ . '/includes/public_header.php';
               <option value="<?= (int)$proj['id'] ?>"><?= e($proj['short_title'] ?: $proj['title']) ?></option>
             <?php endforeach; ?>
           </select>
-          <button type="button" class="btn btn-outline btn-sm no-print" onclick="printA4List()" title="এ-ফোর (A4) কাগজে প্রিন্ট বা পিডিএফ সেভ করুন">
+          <button type="button" class="btn btn-outline btn-sm no-print list-print-btn" onclick="printA4List()" title="এ-ফোর (A4) কাগজে প্রিন্ট বা পিডিএফ সেভ করুন">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            প্রিন্ট / PDF
+            <span class="print-label-full">প্রিন্ট / PDF</span>
+            <span class="print-label-short">প্রিন্ট</span>
           </button>
         </div>
       </div>
