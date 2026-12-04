@@ -15,7 +15,7 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
   <?= $extraHeadHtml ?? '' ?>
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=30">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=32">
 </head>
 <body>
   <div class="alpona-ribbon"></div>
@@ -30,7 +30,10 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
       </a>
 
       <div class="nav-mobile-actions">
-        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid btn-sm">অংশগ্রহণ</a>
+        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid btn-sm" style="display:inline-flex;align-items:center;gap:5px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>অংশগ্রহণ</span>
+        </a>
         <button type="button" class="nav-toggle" aria-label="মেনু" onclick="toggleMobileNav(true)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
@@ -52,7 +55,10 @@ $pageTitle = $pageTitle ?? ($settings['site_title'] ?? 'মধুপুর দ�
         <a href="<?= e(base_url('#projects')) ?>" class="nav-link">কর্মকাণ্ড</a>
         <a href="<?= e(base_url('#list')) ?>" class="nav-link">অংশগ্রহণকারী</a>
         <a href="<?= e(base_url('expenses.php')) ?>" class="nav-link <?= $activeNav === 'expenses' ? 'active' : '' ?>">ব্যয়ের হিসাব</a>
-        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid btn-sm <?= $activeNav === 'contribute' ? 'active' : '' ?>">অংশগ্রহণ করুন</a>
+        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid btn-sm <?= $activeNav === 'contribute' ? 'active' : '' ?>" style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>অংশগ্রহণ করুন</span>
+        </a>
       </nav>
     </div>
   </header>

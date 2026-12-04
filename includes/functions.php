@@ -130,6 +130,14 @@ function get_site_settings(PDO $pdo): array
 
 function redirect(string $url): never
 {
-    header('Location: ' . $url);
+    if (!headers_sent()) {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Location: ' . $url);
+        exit;
+    }
+    $safeUrl = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+    echo '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=' . $safeUrl . '"></head><body><script>window.location.replace(' . json_encode($url) . ');</script></body></html>';
     exit;
 }

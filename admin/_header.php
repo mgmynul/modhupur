@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+if (ob_get_level() === 0) {
+    ob_start();
+}
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
 
@@ -33,7 +37,7 @@ $pageSub = $adminPageSub ?? $settings['site_title'];
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageHeading) ?> — অ্যাডমিন | <?= e($settings['site_title']) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=30">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=32">
 </head>
 <body class="admin-body">
   <div class="alpona-ribbon"></div>
@@ -150,7 +154,7 @@ $pageSub = $adminPageSub ?? $settings['site_title'];
 
       <main class="admin-content">
         <?php if ($flash): ?>
-          <div class="alert <?= $flash['type'] === 'error' ? 'alert-error' : 'alert-success' ?>">
+          <div class="alert <?= $flash['type'] === 'error' ? 'alert-error' : 'alert-success' ?>" style="margin-bottom:14px;">
             <?= e($flash['message']) ?>
           </div>
         <?php endif; ?>

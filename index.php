@@ -126,12 +126,21 @@ require __DIR__ . '/includes/public_header.php';
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
           তালিকা দেখুন
         </a>
-        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid">অনলাইনে অংশগ্রহণ করুন</a>
+        <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-vivid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          অনলাইনে অংশগ্রহণ করুন
+        </a>
         <a href="<?= e(base_url('expenses.php')) ?>" class="btn btn-glass">ব্যয়ের হিসাব</a>
       </div>
     </div>
 
-    <div class="hero-spotlight <?= $heroPct < 25 ? 'is-warning' : '' ?>" id="heroSpotlight">
+    <?php
+      $heroTierClass = $heroPct >= 70 ? 'is-success' : ($heroPct >= 35 ? 'is-progress' : 'is-warning');
+      $heroBarGradient = $heroPct >= 70
+        ? 'background:linear-gradient(90deg,#10b981,#059669);'
+        : ($heroPct >= 35 ? 'background:linear-gradient(90deg,#f59e0b,#ea580c);' : 'background:linear-gradient(90deg,#f59e0b,#ef4444);');
+    ?>
+    <div class="hero-spotlight <?= $heroTierClass ?>" id="heroSpotlight">
       <div class="spotlight-top">
         <span class="hero-spotlight-label" style="margin-bottom:0;">সর্বমোট তালিকাভুক্ত তহবিল</span>
         <span class="live-pill" id="heroLivePill"><span class="live-dot"></span>লাইভ</span>
@@ -143,15 +152,20 @@ require __DIR__ . '/includes/public_header.php';
           <strong id="heroTargetText" style="color:#0f172a;"><span id="heroPctNum" data-count-to="<?= (float)$heroPct ?>" data-decimals="<?= ($heroPct > 0 && $heroPct < 1) ? 1 : 0 ?>" data-suffix="%"><?= bn_digits($heroPctLabel) ?>%</span> / <?= format_taka($totalTarget) ?></strong>
         </div>
         <div class="progress-track" style="height:10px;background:rgba(15,23,42,0.12);">
-          <div class="progress-fill js-sweep-bar" id="heroProgressFill" data-target-width="<?= $heroPct > 0 ? max(4.5, round($heroPct, 2)) : 0 ?>" style="width:0%;<?= $heroPct < 25 ? 'background:linear-gradient(90deg,#f59e0b,#ef4444);' : '' ?>"></div>
+          <div class="progress-fill js-sweep-bar" id="heroProgressFill" data-target-width="<?= $heroPct > 0 ? max(4.5, round($heroPct, 2)) : 0 ?>" style="width:0%;<?= $heroBarGradient ?>"></div>
         </div>
       </div>
-      <?php if ($heroPct < 25): ?>
-        <div class="warning-note" id="heroWarningNote">
+      <div class="warning-note" id="heroWarningNote">
+        <?php if ($heroPct >= 70): ?>
+          <span>✓ আলহামদুলিল্লাহ! লক্ষ্যমাত্রার ৭০%+ অর্জিত হয়েছে</span>
+        <?php elseif ($heroPct >= 35): ?>
+          <span>🔥 লক্ষ্যমাত্রার পথে এগিয়ে চলেছে — আরও সহায়তা দিন</span>
+          <a href="<?= e(base_url('contribute.php')) ?>" style="color:#c2410c;text-decoration:underline;">অংশগ্রহণ করুন →</a>
+        <?php else: ?>
           <span>⚠ লক্ষ্যমাত্রার তুলনায় সংগ্রহ এখনো কম</span>
           <a href="<?= e(base_url('contribute.php')) ?>" style="color:#b91c1c;text-decoration:underline;">অংশগ্রহণ করুন →</a>
-        </div>
-      <?php endif; ?>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 </section>
@@ -298,7 +312,10 @@ require __DIR__ . '/includes/public_header.php';
               <button type="button" class="btn btn-primary btn-sm" onclick="filterByProject('<?= (int)$proj['id'] ?>')">
                 তালিকা দেখুন →
               </button>
-              <a href="<?= e(base_url('contribute.php?project=' . (int)$proj['id'])) ?>" class="btn btn-vivid btn-sm">অংশগ্রহণ করুন</a>
+              <a href="<?= e(base_url('contribute.php?project=' . (int)$proj['id'])) ?>" class="btn btn-vivid btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                অংশগ্রহণ করুন
+              </a>
               <a href="<?= e(base_url('expenses.php')) ?>" class="btn btn-outline btn-sm">ব্যয়ের হিসাব</a>
             </div>
           </div>
@@ -664,10 +681,30 @@ require __DIR__ . '/includes/public_header.php';
       if (heroBar) {
         heroBar.dataset.targetWidth = String(s.hero_pct_width);
         heroBar.style.width = `${s.hero_pct_width}%`;
+        if (s.hero_tier === 'success') {
+          heroBar.style.background = 'linear-gradient(90deg,#10b981,#059669)';
+        } else if (s.hero_tier === 'progress') {
+          heroBar.style.background = 'linear-gradient(90deg,#f59e0b,#ea580c)';
+        } else {
+          heroBar.style.background = 'linear-gradient(90deg,#f59e0b,#ef4444)';
+        }
       }
       const spot = document.getElementById('heroSpotlight');
       if (spot) {
-        spot.classList.toggle('is-warning', !!s.hero_is_warning);
+        spot.classList.remove('is-warning', 'is-progress', 'is-success');
+        spot.classList.add(
+          s.hero_tier === 'success' ? 'is-success' : (s.hero_tier === 'progress' ? 'is-progress' : 'is-warning')
+        );
+      }
+      const heroNote = document.getElementById('heroWarningNote');
+      if (heroNote) {
+        if (s.hero_tier === 'success') {
+          heroNote.innerHTML = '<span>✓ আলহামদুলিল্লাহ! লক্ষ্যমাত্রার ৭০%+ অর্জিত হয়েছে</span>';
+        } else if (s.hero_tier === 'progress') {
+          heroNote.innerHTML = '<span>🔥 লক্ষ্যমাত্রার পথে এগিয়ে চলেছে — আরও সহায়তা দিন</span> <a href="' + <?= json_encode(base_url('contribute.php')) ?> + '" style="color:#c2410c;text-decoration:underline;">অংশগ্রহণ করুন →</a>';
+        } else {
+          heroNote.innerHTML = '<span>⚠ লক্ষ্যমাত্রার তুলনায় সংগ্রহ এখনো কম</span> <a href="' + <?= json_encode(base_url('contribute.php')) ?> + '" style="color:#b91c1c;text-decoration:underline;">অংশগ্রহণ করুন →</a>';
+        }
       }
 
       animateCounter(document.getElementById('kpiTotalPaid'), s.total_paid, ' ৳', 0, 750);

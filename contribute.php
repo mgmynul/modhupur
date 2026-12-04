@@ -28,6 +28,8 @@ if (!empty($_GET['bkash_success']) && !empty($_GET['trx'])) {
         $successReceipt = [
             'serial' => bn_digits($row['serial_no']),
             'name' => $row['member_name'],
+            'phone' => $row['phone'] ?? '',
+            'project' => $row['project_title'] ?? 'উন্নয়ন প্রকল্প',
             'amount' => format_taka($row['amount']),
             'trx' => $row['trx_id'],
             'date' => format_bn_date($row['paid_date']),
@@ -167,18 +169,35 @@ require __DIR__ . '/includes/public_header.php';
   <div class="container" style="max-width:760px;">
 
     <?php if ($successReceipt): ?>
-      <div class="card watermark-card" style="border-top:5px solid var(--emerald);margin-bottom:20px;">
-        <div class="alert alert-success" style="margin-bottom:14px;">
-          জাযাকাল্লাহু খাইরান! বিকাশ পেমেন্ট সফল হয়েছে এবং আপনার নাম স্বয়ংক্রিয়ভাবে লাইভ অংশগ্রহণকারী তালিকায় যুক্ত হয়েছে।
+      <div class="card watermark-card success-celebration-card" style="margin-bottom:20px;">
+        <div class="success-hero-banner">
+          <div class="success-anim-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline class="success-check-path" points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:1.3rem;color:#065f46;font-weight:700;">
+            জাযাকাল্লাহু খাইরান! বিকাশ পেমেন্ট সফল হয়েছে
+          </h2>
+          <p style="margin:0;font-size:.94rem;color:var(--text-secondary);line-height:1.6;">
+            আপনার অনুদান সফলভাবে গৃহীত হয়েছে এবং সাথে সাথেই লাইভ মূল তালিকায় যুক্ত করা হয়েছে।
+          </p>
         </div>
+
+        <div style="font-weight:700;font-size:.94rem;color:var(--text);margin-bottom:8px;">পেমেন্ট ও ট্রানজ্যাকশনের বিস্তারিত বিবরণ:</div>
         <div class="detail-list">
           <div class="detail-row"><span>ক্রমিক নং</span><strong><?= e($successReceipt['serial']) ?></strong></div>
           <div class="detail-row"><span>অংশগ্রহণকারীর নাম</span><strong><?= e($successReceipt['name']) ?></strong></div>
-          <div class="detail-row"><span>জমাকৃত পরিমাণ</span><strong style="color:var(--success);"><?= e($successReceipt['amount']) ?></strong></div>
-          <div class="detail-row"><span>বিকাশ ট্রানজ্যাকশন (TrxID)</span><strong><?= e($successReceipt['trx']) ?></strong></div>
+          <?php if (!empty($successReceipt['phone'])): ?>
+            <div class="detail-row"><span>মোবাইল নম্বর</span><strong><?= e($successReceipt['phone']) ?></strong></div>
+          <?php endif; ?>
+          <div class="detail-row"><span>প্রজেক্ট / কর্মকাণ্ড</span><strong><?= e($successReceipt['project']) ?></strong></div>
+          <div class="detail-row"><span>জমাকৃত পরিমাণ</span><strong style="color:var(--success);font-size:1.05rem;"><?= e($successReceipt['amount']) ?></strong></div>
+          <div class="detail-row"><span>পেমেন্ট মাধ্যম</span><span class="badge badge-paid">বিকাশ (অনলাইন পেমেন্ট)</span></div>
+          <div class="detail-row"><span>ট্রানজ্যাকশন আইডি (TrxID)</span><strong style="color:#0f766e;"><?= e($successReceipt['trx']) ?></strong></div>
           <div class="detail-row"><span>জমার তারিখ</span><strong><?= e($successReceipt['date']) ?></strong></div>
         </div>
-        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
           <a href="<?= e(base_url('#list')) ?>" class="btn btn-primary">লাইভ তালিকা দেখুন</a>
           <a href="<?= e(base_url('contribute.php')) ?>" class="btn btn-outline">নতুন অনুদান দিন</a>
         </div>
