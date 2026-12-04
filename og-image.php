@@ -87,37 +87,34 @@ if (PHP_OS_FAMILY === 'Windows' && is_file($edgePath)) {
     .domain{font-size:23px;color:#fde68a;font-weight:700;}
     </style></head><body>
     <div class="ribbon"></div><div class="pattern"></div>
-    <div class="top">
-      <div class="brand-row">
-        <img src="file:///' . $logoPng . '">
-        <div>
-          <div class="pill">উদ্যোগ: ' . htmlspecialchars($projectTitle, ENT_QUOTES, 'UTF-8') . '</div>
-          <div style="font-size:20px;color:#e0f2fe;margin-top:6px;">লক্ষ্যমাত্রা: ' . htmlspecialchars(format_taka($targetAmount), ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars(bn_digits($pctLabel), ENT_QUOTES, 'UTF-8') . '% অর্জিত)</div>
-        </div>
+    <div class="top" style="flex-direction:column;align-items:center;text-align:center;gap:10px;">
+      <div class="brand-row" style="justify-content:center;">
+        <img src="file:///' . $logoPng . '" style="width:58px;height:58px;">
+        <div style="font-size:44px;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.3);">মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল</div>
       </div>
-      <div class="date">তারিখ: ' . htmlspecialchars($todayBn, ENT_QUOTES, 'UTF-8') . '</div>
+      <div class="pill" style="font-size:21px;padding:6px 24px;">চলমান প্রজেক্ট: ' . htmlspecialchars($projectTitle, ENT_QUOTES, 'UTF-8') . '</div>
     </div>
     <div class="grid">
-      <div class="box total">
-        <div class="lbl">মোট তালিকাভুক্ত</div>
+      <div class="box" style="border-top-color:#0ea5e9;text-align:center;">
+        <div class="lbl">সর্বমোট অংশগ্রহণকারী</div>
+        <div class="val" style="color:#0369a1;">' . htmlspecialchars(bn_digits($totalCount), ENT_QUOTES, 'UTF-8') . ' জন</div>
+        <div class="sub">জমা: ' . htmlspecialchars(bn_digits($paidCount), ENT_QUOTES, 'UTF-8') . ' জন • বকেয়া: ' . htmlspecialchars(bn_digits($dueCount), ENT_QUOTES, 'UTF-8') . ' জন</div>
+      </div>
+      <div class="box paid" style="text-align:center;">
+        <div class="lbl">সর্বমোট তালিকাভুক্ত তহবিল</div>
         <div class="val">' . htmlspecialchars(format_taka($totalPledged), ENT_QUOTES, 'UTF-8') . '</div>
-        <div class="sub">মোট ' . htmlspecialchars(bn_digits($totalCount), ENT_QUOTES, 'UTF-8') . ' জন অংশগ্রহণকারী</div>
+        <div class="sub">মোট জমা হয়েছে: ' . htmlspecialchars(format_taka($totalPaid), ENT_QUOTES, 'UTF-8') . '</div>
       </div>
-      <div class="box paid">
-        <div class="lbl">মোট জমা হয়েছে</div>
-        <div class="val">' . htmlspecialchars(format_taka($totalPaid), ENT_QUOTES, 'UTF-8') . '</div>
-        <div class="sub">' . htmlspecialchars(bn_digits($paidCount), ENT_QUOTES, 'UTF-8') . ' জন জমা দিয়েছেন</div>
-      </div>
-      <div class="box due">
-        <div class="lbl">মোট বকেয়া</div>
-        <div class="val">' . htmlspecialchars(format_taka($totalDue), ENT_QUOTES, 'UTF-8') . '</div>
-        <div class="sub">' . htmlspecialchars(bn_digits($dueCount), ENT_QUOTES, 'UTF-8') . ' জনের বকেয়া</div>
+      <div class="box total" style="text-align:center;">
+        <div class="lbl">আমাদের লক্ষ্যমাত্রা</div>
+        <div class="val">' . htmlspecialchars(format_taka($targetAmount), ENT_QUOTES, 'UTF-8') . '</div>
+        <div class="sub">' . htmlspecialchars(bn_digits($pctLabel), ENT_QUOTES, 'UTF-8') . '% অর্জিত • বকেয়া: ' . htmlspecialchars(format_taka($totalDue), ENT_QUOTES, 'UTF-8') . '</div>
       </div>
     </div>
     <div class="bottom">
       <div>
-        <div class="title">মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল</div>
-        <div style="font-size:21px;color:#d1fae5;margin-top:4px;">আসুন, এলাকার নিরাপত্তা ও উন্নয়নে আপনিও অংশগ্রহণ করুন</div>
+        <div class="title" style="font-size:28px;">আপনার সামান্য অংশগ্রহণও এলাকাকে আরও নিরাপদ ও সুন্দর করে তুলবে!</div>
+        <div style="font-size:20px;color:#a7f3d0;margin-top:4px;">আজই যুক্ত হোন — স্বচ্ছ হিসাব দেখুন ও অন্যদেরও অনুপ্রাণিত করুন</div>
       </div>
       <div class="domain">modhupur.mgmynul.com</div>
     </div>
@@ -168,9 +165,12 @@ if (is_file($ttf)) {
     @imagefttext($img, 36, 0, 840, 300, $red, $ttf, format_taka($totalDue));
 }
 
-imagepng($img, $cachedPng);
-imagedestroy($img);
-
+$saved = is_dir($cacheDir) && is_writable($cacheDir) && @imagepng($img, $cachedPng);
 header('Content-Type: image/png');
 header('Cache-Control: public, max-age=300');
-readfile($cachedPng);
+if ($saved && is_file($cachedPng) && filesize($cachedPng) > 100) {
+    readfile($cachedPng);
+} else {
+    imagepng($img);
+}
+imagedestroy($img);

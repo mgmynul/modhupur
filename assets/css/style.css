@@ -3573,13 +3573,19 @@ tbody tr.row-paid:nth-child(even) {
   .floating-share-btn {
     right: 14px;
     bottom: 16px;
-    padding: 11px 15px;
-    font-size: 0.88rem;
-    gap: 6px;
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    gap: 0;
+  }
+  .floating-share-btn span {
+    display: none;
   }
   .floating-share-btn svg {
-    width: 17px;
-    height: 17px;
+    width: 22px;
+    height: 22px;
   }
 }
 

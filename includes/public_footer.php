@@ -30,15 +30,14 @@
         <button type="button" class="share-modal-close" onclick="closeShareModal()" aria-label="বন্ধ করুন">✕</button>
       </div>
       <div class="share-modal-body">
-        <div class="share-preview-wrap">
-          <img id="sharePreviewImg" src="<?= e(base_url('og-image.php')) ?>" alt="তহবিলের সর্বশেষ অবস্থা">
-          <span class="share-preview-status" id="sharePreviewStatus">সর্বশেষ তহবিল কার্ড তৈরি হচ্ছে...</span>
+        <div class="share-preview-wrap" style="background:linear-gradient(135deg,#064e3b,#0f766e,#0369a1);">
+          <img id="sharePreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="তহবিলের সর্বশেষ অবস্থা">
         </div>
         <div style="font-size:0.86rem;color:#475569;line-height:1.5;" id="shareInviteText">
-          সর্বশেষ তহবিলের তথ্যসহ এই কার্ডটি Facebook বা WhatsApp-এ শেয়ার করে এলাকার সবাইকে অংশগ্রহণে অনুপ্রাণিত করুন।
+          সর্বশেষ তহবিল ও অংশগ্রহণের তথ্যসহ এই কার্ডটি Facebook বা WhatsApp-এ শেয়ার করে এলাকার সবাইকে উন্নয়ন কাজে যুক্ত হতে অনুপ্রাণিত করুন।
         </div>
         <div class="share-actions-grid">
-          <a id="shareFbLink" href="#" target="_blank" rel="noopener noreferrer" class="share-action-btn share-btn-fb">
+          <a id="shareFbLink" href="#" target="_blank" rel="noopener noreferrer" onclick="return openFbShare(event)" class="share-action-btn share-btn-fb">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.07C22 6.48 17.52 2 11.93 2S2 6.48 2 12.07c0 4.99 3.66 9.13 8.44 9.93v-7.03H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.77l-.44 2.9h-2.33V22c4.78-.8 8.43-4.94 8.43-9.93z"/></svg>
             <span>Facebook-এ শেয়ার</span>
           </a>
@@ -114,21 +113,30 @@
       const shareUrl = <?= json_encode(absolute_url()) ?>;
       const shareText =
         '🌟 মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল\n' +
-        '📌 উদ্যোগ: ' + projTitle + '\n\n' +
-        '💰 সর্বমোট তহবিল: ' + totalPledged + '\n' +
-        '✅ মোট জমা: ' + totalPaid + ' (' + paidCount + ' জন)\n' +
-        '👥 মোট অংশগ্রহণকারী: ' + totalCount + ' জন\n\n' +
-        'আসুন, এলাকার নিরাপত্তা ও উন্নয়নে আপনিও অংশ নিন! স্বচ্ছ হিসাব দেখুন 👇\n' + shareUrl;
+        '📌 চলমান উদ্যোগ: ' + projTitle + ' (এলাকার সার্বিক নিরাপত্তা ও উন্নয়ন)\n\n' +
+        '👥 সর্বমোট অংশগ্রহণকারী: ' + totalCount + ' জন\n' +
+        '💰 সর্বমোট তালিকাভুক্ত তহবিল: ' + totalPledged + ' (জমা: ' + totalPaid + ')\n' +
+        '🎯 আমাদের লক্ষ্যমাত্রা: ' + targetFmt + ' (' + pctLabel + '% অর্জিত)\n\n' +
+        'আমাদের গ্রামের নিরাপত্তা ও উন্নয়নের এই মহৎ উদ্যোগে আপনার সামান্য সহযোগিতাও অনেক বড় পরিবর্তন আনতে পারে। আসুন, স্বচ্ছ হিসাব দেখি এবং নিজ এলাকার উন্নয়নে অংশগ্রহণ করি! 👇\n' + shareUrl;
 
       _sharePayload = { url: shareUrl, text: shareText };
 
       const fbLink = document.getElementById('shareFbLink');
       const waLink = document.getElementById('shareWaLink');
-      if (fbLink) fbLink.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl);
-      if (waLink) waLink.href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+      const fbUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '&quote=' + encodeURIComponent(shareText);
+      const waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+      if (fbLink) fbLink.href = fbUrl;
+      if (waLink) waLink.href = waUrl;
+      _sharePayload.fbUrl = fbUrl;
 
-      if (document.fonts && document.fonts.ready) {
-        try { await document.fonts.ready; } catch (e) {}
+      if (document.fonts) {
+        try {
+          await Promise.all([
+            document.fonts.load('700 44px "SolaimanLipi"'),
+            document.fonts.load('400 22px "SolaimanLipi"'),
+            document.fonts.ready
+          ]);
+        } catch (e) {}
       }
 
       const canvas = document.createElement('canvas');
@@ -137,34 +145,50 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // Background gradient
+      // Rich Royal Gradient Background
       const bg = ctx.createLinearGradient(0, 0, 1200, 630);
-      bg.addColorStop(0, '#064e3b');
-      bg.addColorStop(0.45, '#0f766e');
-      bg.addColorStop(0.8, '#0369a1');
-      bg.addColorStop(1, '#4338ca');
+      bg.addColorStop(0, '#053b2c');
+      bg.addColorStop(0.38, '#0f766e');
+      bg.addColorStop(0.75, '#0369a1');
+      bg.addColorStop(1, '#312e81');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 1200, 630);
 
-      // Top ribbon
+      // Soft Top Center Glow
+      const glow = ctx.createRadialGradient(600, 90, 20, 600, 90, 480);
+      glow.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+      glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 1200, 320);
+
+      // Top Alpona Ribbon
       const rib = ctx.createLinearGradient(0, 0, 1200, 0);
       rib.addColorStop(0, '#10b981');
-      rib.addColorStop(0.5, '#0ea5e9');
+      rib.addColorStop(0.35, '#0ea5e9');
+      rib.addColorStop(0.7, '#6366f1');
       rib.addColorStop(1, '#f59e0b');
       ctx.fillStyle = rib;
-      ctx.fillRect(0, 0, 1200, 10);
+      ctx.fillRect(0, 0, 1200, 9);
 
       // Subtle dot texture
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      for (let gx = 40; gx < 1200; gx += 46) {
-        for (let gy = 40; gy < 630; gy += 46) {
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      for (let gx = 42; gx < 1200; gx += 48) {
+        for (let gy = 42; gy < 630; gy += 48) {
           ctx.beginPath();
-          ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 1.7, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Logo
+      // Centered Top Logo + Large Title ("মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল")
+      ctx.textAlign = 'center';
+      ctx.font = '700 44px "SolaimanLipi", sans-serif';
+      const mainTitle = 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল';
+      const titleW = ctx.measureText(mainTitle).width;
+      const logoSize = 58;
+      const totalHeadW = logoSize + 16 + titleW;
+      const headStartX = (1200 - totalHeadW) / 2;
+
       try {
         const logoImg = new Image();
         logoImg.crossOrigin = 'anonymous';
@@ -176,84 +200,146 @@
         if (logoImg.naturalWidth > 0) {
           ctx.save();
           ctx.beginPath();
-          ctx.arc(88, 78, 36, 0, Math.PI * 2);
+          ctx.arc(headStartX + logoSize / 2, 56, logoSize / 2, 0, Math.PI * 2);
           ctx.clip();
-          ctx.drawImage(logoImg, 52, 42, 72, 72);
+          ctx.drawImage(logoImg, headStartX, 27, logoSize, logoSize);
           ctx.restore();
         }
       } catch (e) {}
 
-      // Header Pill & Project Title
+      ctx.textAlign = 'left';
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 44px "SolaimanLipi", sans-serif';
+      ctx.fillText(mainTitle, headStartX + logoSize + 16, 70);
+      ctx.restore();
+
+      // Centered Project Pill below Main Title
+      ctx.textAlign = 'center';
+      const projPillText = 'চলমান প্রজেক্ট: ' + projTitle;
+      ctx.font = '700 22px "SolaimanLipi", sans-serif';
+      const pillW = Math.min(820, ctx.measureText(projPillText).width + 56);
+      const pillX = (1200 - pillW) / 2;
       ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      roundRectPath(ctx, 142, 46, 540, 44, 22);
+      roundRectPath(ctx, pillX, 94, pillW, 40, 20);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.34)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
 
       ctx.fillStyle = '#fef3c7';
-      ctx.font = '700 22px SolaimanLipi, sans-serif';
-      ctx.fillText('উদ্যোগ: ' + projTitle, 166, 76);
-
-      ctx.fillStyle = '#e0f2fe';
-      ctx.font = '400 20px SolaimanLipi, sans-serif';
-      ctx.fillText('লক্ষ্যমাত্রা: ' + targetFmt + ' (' + pctLabel + '% অর্জিত)', 146, 118);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.font = '700 21px SolaimanLipi, sans-serif';
-      ctx.fillText('লাইভ তহবিল আপডেট', 1148, 76);
+      ctx.fillText(projPillText, 600, 121, pillW - 24);
       ctx.textAlign = 'left';
 
-      // 3 Stat Cards
+      // 3 Stat Cards in Exact Requested Order:
+      // 1. সর্বমোট অংশগ্রহণকারী, 2. সর্বমোট তালিকাভুক্ত তহবিল, 3. আমাদের লক্ষ্যমাত্রা
+      const pctNum = Math.max(0, Math.min(100, Number(p0.pct || 0)));
       const cards = [
-        { x: 52,  accent: '#4f46e5', valColor: '#3730a3', lbl: 'সর্বমোট তালিকাভুক্ত', val: totalPledged, sub: 'মোট ' + totalCount + ' জন অংশগ্রহণকারী' },
-        { x: 428, accent: '#10b981', valColor: '#047857', lbl: 'মোট জমা হয়েছে',   val: totalPaid,    sub: paidCount + ' জন জমা দিয়েছেন' },
-        { x: 804, accent: '#e11d48', valColor: '#be123c', lbl: 'মোট বকেয়া',         val: totalDue,     sub: dueCount + ' জনের বকেয়া' }
+        {
+          x: 52,
+          accent: '#0ea5e9',
+          valColor: '#0369a1',
+          bgTint: '#e0f2fe',
+          lbl: 'সর্বমোট অংশগ্রহণকারী',
+          val: totalCount + ' জন',
+          sub: 'জমা: ' + paidCount + ' জন  •  বকেয়া: ' + dueCount + ' জন'
+        },
+        {
+          x: 428,
+          accent: '#10b981',
+          valColor: '#047857',
+          bgTint: '#d1fae5',
+          lbl: 'সর্বমোট তালিকাভুক্ত তহবিল',
+          val: totalPledged,
+          sub: 'মোট জমা হয়েছে: ' + totalPaid
+        },
+        {
+          x: 804,
+          accent: '#6366f1',
+          valColor: '#4338ca',
+          bgTint: '#e0e7ff',
+          lbl: 'আমাদের লক্ষ্যমাত্রা',
+          val: targetFmt,
+          sub: pctLabel + '% অর্জিত  •  বকেয়া: ' + totalDue,
+          showBar: true
+        }
       ];
 
       cards.forEach(c => {
-        ctx.fillStyle = 'rgba(255,255,255,0.97)';
-        roundRectPath(ctx, c.x, 152, 344, 316, 22);
+        ctx.save();
+        ctx.shadowColor = 'rgba(2, 6, 23, 0.28)';
+        ctx.shadowBlur = 26;
+        ctx.shadowOffsetY = 10;
+        ctx.fillStyle = 'rgba(255,255,255,0.98)';
+        roundRectPath(ctx, c.x, 156, 344, 304, 24);
         ctx.fill();
+        ctx.restore();
 
         ctx.fillStyle = c.accent;
-        roundRectPath(ctx, c.x, 152, 344, 10, 8);
+        roundRectPath(ctx, c.x, 156, 344, 10, 8);
         ctx.fill();
 
-        ctx.fillStyle = '#475569';
-        ctx.font = '700 25px SolaimanLipi, sans-serif';
-        ctx.fillText(c.lbl, c.x + 28, 214);
+        ctx.fillStyle = c.bgTint;
+        roundRectPath(ctx, c.x + 20, 182, 304, 44, 12);
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '700 21px "SolaimanLipi", sans-serif';
+        ctx.fillText(c.lbl, c.x + 172, 211, 286);
 
         ctx.fillStyle = c.valColor;
-        ctx.font = '700 48px SolaimanLipi, sans-serif';
-        ctx.fillText(c.val, c.x + 28, 305);
+        ctx.font = '700 46px "SolaimanLipi", sans-serif';
+        ctx.fillText(c.val, c.x + 172, 302, 304);
 
-        ctx.fillStyle = '#64748b';
-        ctx.font = '400 22px SolaimanLipi, sans-serif';
-        ctx.fillText(c.sub, c.x + 28, 398);
+        if (c.showBar) {
+          ctx.fillStyle = '#e2e8f0';
+          roundRectPath(ctx, c.x + 32, 332, 280, 10, 5);
+          ctx.fill();
+          const barW = Math.max(14, (280 * pctNum) / 100);
+          const barGrad = ctx.createLinearGradient(c.x + 32, 0, c.x + 312, 0);
+          barGrad.addColorStop(0, '#10b981');
+          barGrad.addColorStop(1, '#6366f1');
+          ctx.fillStyle = barGrad;
+          roundRectPath(ctx, c.x + 32, 332, barW, 10, 5);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(c.x + 32, 342);
+          ctx.lineTo(c.x + 312, 342);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 20px "SolaimanLipi", sans-serif';
+        ctx.fillText(c.sub, c.x + 172, 398, 300);
+        ctx.textAlign = 'left';
       });
 
-      // Bottom Divider & CTA
+      // Bottom Motivating CTA & Domain
+      ctx.fillStyle = 'rgba(255,255,255,0.13)';
+      roundRectPath(ctx, 52, 484, 1096, 104, 20);
+      ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.26)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(52, 502);
-      ctx.lineTo(1148, 502);
+      ctx.lineWidth = 1.4;
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 35px SolaimanLipi, sans-serif';
-      ctx.fillText('মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল', 52, 552);
+      ctx.font = '700 27px "SolaimanLipi", sans-serif';
+      ctx.fillText('আপনার সামান্য অংশগ্রহণও এলাকাকে আরও নিরাপদ ও সুন্দর করে তুলবে!', 76, 528, 760);
 
-      ctx.fillStyle = '#d1fae5';
-      ctx.font = '400 22px SolaimanLipi, sans-serif';
-      ctx.fillText('আসুন, এলাকার নিরাপত্তা ও উন্নয়নে আপনিও অংশগ্রহণ করুন', 52, 588);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '400 21px "SolaimanLipi", sans-serif';
+      ctx.fillText('আসুন, আজই যুক্ত হই — স্বচ্ছ হিসাব দেখুন ও অন্যদেরও অনুপ্রাণিত করুন', 76, 565, 760);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#fde68a';
-      ctx.font = '700 24px SolaimanLipi, sans-serif';
-      ctx.fillText('modhupur.mgmynul.com', 1148, 572);
+      ctx.font = '700 24px "SolaimanLipi", sans-serif';
+      ctx.fillText('modhupur.mgmynul.com', 1122, 546);
       ctx.textAlign = 'left';
 
       _shareCardDataUrl = canvas.toDataURL('image/png');
@@ -266,22 +352,30 @@
 
     async function openShareModal() {
       const backdrop = document.getElementById('shareModalBackdrop');
-      const statusEl = document.getElementById('sharePreviewStatus');
       const nativeBtn = document.getElementById('shareNativeBtn');
+      const fbLink = document.getElementById('shareFbLink');
+      const waLink = document.getElementById('shareWaLink');
       if (!backdrop) return;
+      const defaultFbUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(_sharePayload.url) + '&quote=' + encodeURIComponent(_sharePayload.text);
+      const defaultWaUrl = 'https://wa.me/?text=' + encodeURIComponent(_sharePayload.text + '\n' + _sharePayload.url);
+      if (fbLink) fbLink.href = _sharePayload.fbUrl || defaultFbUrl;
+      if (waLink) waLink.href = defaultWaUrl;
       backdrop.classList.add('open');
       document.body.style.overflow = 'hidden';
-      if (statusEl) statusEl.textContent = 'সর্বশেষ তহবিল কার্ড তৈরি হচ্ছে...';
       if (nativeBtn) nativeBtn.style.display = navigator.share ? 'inline-flex' : 'none';
 
       try {
         const res = await fetch(<?= json_encode(base_url('api/live.php')) ?> + '?_=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         await buildLiveShareCard(data);
-        if (statusEl) statusEl.textContent = 'লাইভ তহবিল কার্ড তৈরি ✓';
-      } catch (e) {
-        if (statusEl) statusEl.textContent = 'শেয়ার কার্ড প্রস্তুত ✓';
-      }
+      } catch (e) {}
+    }
+
+    function openFbShare(e) {
+      if (e) e.preventDefault();
+      const targetUrl = _sharePayload.fbUrl || ('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(_sharePayload.url) + '&quote=' + encodeURIComponent(_sharePayload.text));
+      window.open(targetUrl, 'fbShareDialog', 'width=620,height=480,noopener,noreferrer');
+      return false;
     }
 
     function closeShareModal() {

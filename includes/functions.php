@@ -71,10 +71,13 @@ function base_url(string $path = ''): string
 
 function absolute_url(string $path = ''): string
 {
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    $scheme = $isHttps ? 'https' : 'http';
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (($_SERVER['REQUEST_SCHEME'] ?? '') === 'https')
+        || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443)
+        || (stripos($host, 'modhupur.mgmynul.com') !== false);
+    $scheme = $isHttps ? 'https' : 'http';
     return $scheme . '://' . $host . base_url($path);
 }
 

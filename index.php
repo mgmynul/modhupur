@@ -80,10 +80,11 @@ $primaryProjectTitle = !empty($projects) ? (string)$projects[0]['title'] : 'এ�
 $ogVersion = md5($totalPaid . '|' . $totalPledged . '|' . $totalDue . '|' . $totalCount . '|' . $primaryProjectTitle);
 $ogTitle = ($settings['site_title'] ?? 'মধুপুর দক্ষিণপাড়া উন্নয়ন তহবিল') . ' — ' . $primaryProjectTitle;
 $ogDesc = sprintf(
-    'সর্বমোট তহবিল: %s | মোট জমা: %s | অংশগ্রহণকারী: %s জন। স্বচ্ছ হিসাব দেখুন ও এলাকার উন্নয়ন কাজে আপনিও অংশ নিন!',
+    'সর্বমোট অংশগ্রহণকারী: %s জন | সর্বমোট তালিকাভুক্ত তহবিল: %s (জমা: %s) | লক্ষ্যমাত্রা: %s। আসুন, এলাকার নিরাপত্তা ও উন্নয়নে আপনিও অংশগ্রহণ করুন!',
+    bn_digits($totalCount),
     format_taka($totalPledged),
     format_taka($totalPaid),
-    bn_digits($totalCount)
+    format_taka($totalTarget)
 );
 $ogImageUrl = absolute_url('og-image.php?v=' . $ogVersion);
 
@@ -96,13 +97,15 @@ $extraHeadHtml = '
   <meta property="og:description" content="' . e($ogDesc) . '">
   <meta property="og:url" content="' . e(absolute_url()) . '">
   <meta property="og:image" content="' . e($ogImageUrl) . '">
+  <meta property="og:image:secure_url" content="' . e($ogImageUrl) . '">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="' . e($ogTitle) . '">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="' . e($ogTitle) . '">
   <meta name="twitter:description" content="' . e($ogDesc) . '">
   <meta name="twitter:image" content="' . e($ogImageUrl) . '">
-  <meta name="twitter:image" content="' . e(absolute_url('og-image.php?v=' . $ogVersion)) . '">
 ';
 
 $pageTitle = $settings['site_title'];

@@ -28,13 +28,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
   <title>অ্যাডমিন লগইন — <?= e($settings['site_title']) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=43">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=44">
 </head>
 <body style="min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(135deg,#064e3b 0%,#0f766e 40%,#0369a1 75%,#4338ca 100%);">
   <div class="alpona-ribbon"></div>
