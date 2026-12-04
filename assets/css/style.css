@@ -2181,34 +2181,34 @@ tbody tr.clickable-row {
 .row-paid {
   background: linear-gradient(
     110deg,
-    rgba(236, 253, 245, 0.42) 0%,
-    rgba(209, 250, 229, 0.34) 38%,
-    rgba(255, 255, 255, 0.88) 50%,
-    rgba(209, 250, 229, 0.34) 62%,
-    rgba(236, 253, 245, 0.42) 100%
+    rgba(209, 250, 229, 0.72) 0%,
+    rgba(167, 243, 208, 0.56) 38%,
+    rgba(240, 253, 244, 0.92) 50%,
+    rgba(167, 243, 208, 0.56) 62%,
+    rgba(209, 250, 229, 0.72) 100%
   );
   background-size: 240% 100%;
   animation: paidRowSheen 5.6s ease-in-out infinite;
-  box-shadow: inset 3px 0 0 rgba(16, 185, 129, 0.55);
+  box-shadow: inset 3.5px 0 0 rgba(5, 150, 105, 0.78);
 }
 
 tbody tr.row-paid:nth-child(even) {
   background: linear-gradient(
     110deg,
-    rgba(240, 253, 244, 0.36) 0%,
-    rgba(220, 252, 231, 0.24) 38%,
-    rgba(255, 255, 255, 0.92) 50%,
-    rgba(220, 252, 231, 0.24) 62%,
-    rgba(240, 253, 244, 0.36) 100%
+    rgba(220, 252, 231, 0.55) 0%,
+    rgba(187, 247, 208, 0.40) 38%,
+    rgba(248, 254, 250, 0.95) 50%,
+    rgba(187, 247, 208, 0.40) 62%,
+    rgba(220, 252, 231, 0.55) 100%
   );
   background-size: 240% 100%;
   animation-delay: -2.8s;
-  box-shadow: inset 3px 0 0 rgba(20, 184, 166, 0.42);
+  box-shadow: inset 3.5px 0 0 rgba(13, 148, 136, 0.65);
 }
 
 .row-paid td {
-  border-top: 2px solid #ffffff !important;
-  border-bottom: 2px solid #ffffff !important;
+  border-top: 1px solid rgba(5, 150, 105, 0.28) !important;
+  border-bottom: 1.5px solid rgba(5, 150, 105, 0.36) !important;
 }
 
 @keyframes paidRowSheen {
@@ -2377,6 +2377,9 @@ tbody tr.row-paid:nth-child(even) {
   .hero-text-col > .hero-actions .btn svg {
     width: 14px;
     height: 14px;
+  }
+  .project-card-actions {
+    display: none !important;
   }
   .hero.contribute-hero {
     padding: 16px 0 20px;
@@ -2576,34 +2579,34 @@ tbody tr.row-paid:nth-child(even) {
 .row-paid {
   background: linear-gradient(
     110deg,
-    rgba(236, 253, 245, 0.42) 0%,
-    rgba(209, 250, 229, 0.34) 38%,
-    rgba(255, 255, 255, 0.88) 50%,
-    rgba(209, 250, 229, 0.34) 62%,
-    rgba(236, 253, 245, 0.42) 100%
+    rgba(209, 250, 229, 0.72) 0%,
+    rgba(167, 243, 208, 0.56) 38%,
+    rgba(240, 253, 244, 0.92) 50%,
+    rgba(167, 243, 208, 0.56) 62%,
+    rgba(209, 250, 229, 0.72) 100%
   );
   background-size: 240% 100%;
   animation: paidRowSheen 5.6s ease-in-out infinite;
-  box-shadow: inset 3px 0 0 rgba(16, 185, 129, 0.55);
+  box-shadow: inset 3.5px 0 0 rgba(5, 150, 105, 0.78);
 }
 
 tbody tr.row-paid:nth-child(even) {
   background: linear-gradient(
     110deg,
-    rgba(240, 253, 244, 0.36) 0%,
-    rgba(220, 252, 231, 0.24) 38%,
-    rgba(255, 255, 255, 0.92) 50%,
-    rgba(220, 252, 231, 0.24) 62%,
-    rgba(240, 253, 244, 0.36) 100%
+    rgba(220, 252, 231, 0.55) 0%,
+    rgba(187, 247, 208, 0.40) 38%,
+    rgba(248, 254, 250, 0.95) 50%,
+    rgba(187, 247, 208, 0.40) 62%,
+    rgba(220, 252, 231, 0.55) 100%
   );
   background-size: 240% 100%;
   animation-delay: -2.8s;
-  box-shadow: inset 3px 0 0 rgba(20, 184, 166, 0.42);
+  box-shadow: inset 3.5px 0 0 rgba(13, 148, 136, 0.65);
 }
 
 .row-paid td {
-  border-top: 2px solid #ffffff !important;
-  border-bottom: 2px solid #ffffff !important;
+  border-top: 1px solid rgba(5, 150, 105, 0.28) !important;
+  border-bottom: 1.5px solid rgba(5, 150, 105, 0.36) !important;
 }
 
 @keyframes paidRowSheen {
@@ -2803,34 +2806,34 @@ tbody tr.row-paid:nth-child(even) {
 .row-paid {
   background: linear-gradient(
     110deg,
-    rgba(236, 253, 245, 0.42) 0%,
-    rgba(209, 250, 229, 0.34) 38%,
-    rgba(255, 255, 255, 0.88) 50%,
-    rgba(209, 250, 229, 0.34) 62%,
-    rgba(236, 253, 245, 0.42) 100%
+    rgba(209, 250, 229, 0.72) 0%,
+    rgba(167, 243, 208, 0.56) 38%,
+    rgba(240, 253, 244, 0.92) 50%,
+    rgba(167, 243, 208, 0.56) 62%,
+    rgba(209, 250, 229, 0.72) 100%
   );
   background-size: 240% 100%;
   animation: paidRowSheen 5.6s ease-in-out infinite;
-  box-shadow: inset 3px 0 0 rgba(16, 185, 129, 0.55);
+  box-shadow: inset 3.5px 0 0 rgba(5, 150, 105, 0.78);
 }
 
 tbody tr.row-paid:nth-child(even) {
   background: linear-gradient(
     110deg,
-    rgba(240, 253, 244, 0.36) 0%,
-    rgba(220, 252, 231, 0.24) 38%,
-    rgba(255, 255, 255, 0.92) 50%,
-    rgba(220, 252, 231, 0.24) 62%,
-    rgba(240, 253, 244, 0.36) 100%
+    rgba(220, 252, 231, 0.55) 0%,
+    rgba(187, 247, 208, 0.40) 38%,
+    rgba(248, 254, 250, 0.95) 50%,
+    rgba(187, 247, 208, 0.40) 62%,
+    rgba(220, 252, 231, 0.55) 100%
   );
   background-size: 240% 100%;
   animation-delay: -2.8s;
-  box-shadow: inset 3px 0 0 rgba(20, 184, 166, 0.42);
+  box-shadow: inset 3.5px 0 0 rgba(13, 148, 136, 0.65);
 }
 
 .row-paid td {
-  border-top: 2px solid #ffffff !important;
-  border-bottom: 2px solid #ffffff !important;
+  border-top: 1px solid rgba(5, 150, 105, 0.28) !important;
+  border-bottom: 1.5px solid rgba(5, 150, 105, 0.36) !important;
 }
 
 @keyframes paidRowSheen {
@@ -2867,9 +2870,15 @@ tbody tr.row-paid:nth-child(even) {
     padding: 11px 12px;
     border-bottom: 1px solid var(--border);
   }
+  .mobile-cards-table tr.row-paid {
+    border-bottom: 1.5px solid rgba(5, 150, 105, 0.36) !important;
+  }
   .mobile-cards-table td {
     padding: 0;
     border: none;
+  }
+  .mobile-cards-table tr.row-paid td {
+    border: none !important;
   }
   .mobile-cards-table td.col-serial,
   .mobile-cards-table td.col-project,

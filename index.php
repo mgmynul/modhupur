@@ -319,7 +319,7 @@ require __DIR__ . '/includes/public_header.php';
               </div>
             </div>
 
-            <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:2px;">
+            <div class="project-card-actions" style="display:flex;gap:10px;flex-wrap:wrap;padding-top:2px;">
               <button type="button" class="btn btn-primary btn-sm" onclick="filterByProject('<?= (int)$proj['id'] ?>')">
                 তালিকা দেখুন →
               </button>
