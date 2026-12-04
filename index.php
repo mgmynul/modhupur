@@ -121,16 +121,22 @@ require __DIR__ . '/includes/public_header.php';
         <span class="hero-spotlight-label" style="margin-bottom:0;">সর্বমোট তালিকাভুক্ত তহবিল</span>
         <span class="live-pill" id="heroLivePill"><span class="live-dot"></span><?= $heroPct < 25 ? 'সংগ্রহ কম · লাইভ' : 'লাইভ' ?></span>
       </div>
-      <div class="hero-spotlight-amount" id="heroTotalPledged"><?= format_taka($totalPledged) ?></div>
+      <div class="hero-spotlight-amount" id="heroTotalPledged" data-count-to="<?= (float)$totalPledged ?>" data-suffix=" ৳"><?= format_taka($totalPledged) ?></div>
       <div style="margin-top:12px;">
         <div style="display:flex;justify-content:space-between;font-size:.86rem;color:#475569;margin-bottom:5px;">
           <span>লক্ষ্যমাত্রা অগ্রগতি</span>
-          <strong id="heroTargetText" style="color:#0f172a;"><?= bn_digits($heroPctLabel) ?>% / <?= format_taka($totalTarget) ?></strong>
+          <strong id="heroTargetText" style="color:#0f172a;"><span id="heroPctNum" data-count-to="<?= (float)$heroPct ?>" data-decimals="<?= ($heroPct > 0 && $heroPct < 1) ? 1 : 0 ?>" data-suffix="%"><?= bn_digits($heroPctLabel) ?>%</span> / <?= format_taka($totalTarget) ?></strong>
         </div>
-        <div class="progress-track" style="height:9px;background:rgba(15,23,42,0.1);">
-          <div class="progress-fill" id="heroProgressFill" style="width:<?= $heroPct > 0 ? max(1.5, round($heroPct, 2)) : 0 ?>%;<?= $heroPct < 25 ? 'background:linear-gradient(90deg,#f59e0b,#ef4444);' : '' ?>"></div>
+        <div class="progress-track" style="height:10px;background:rgba(15,23,42,0.12);">
+          <div class="progress-fill js-sweep-bar" id="heroProgressFill" data-target-width="<?= $heroPct > 0 ? max(1.8, round($heroPct, 2)) : 0 ?>" style="width:0%;<?= $heroPct < 25 ? 'background:linear-gradient(90deg,#f59e0b,#ef4444);' : '' ?>"></div>
         </div>
       </div>
+      <?php if ($heroPct < 25): ?>
+        <div class="warning-note" id="heroWarningNote">
+          <span>⚠ লক্ষ্যমাত্রার তুলনায় সংগ্রহ এখনো কম</span>
+          <a href="<?= e(base_url('contribute.php')) ?>" style="color:#b91c1c;text-decoration:underline;">অংশগ্রহণ করুন →</a>
+        </div>
+      <?php endif; ?>
     </div>
   </div>
 </section>
@@ -145,7 +151,7 @@ require __DIR__ . '/includes/public_header.php';
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </span>
         </div>
-        <div class="kpi-value" id="kpiTotalPaid"><?= format_taka($totalPaid) ?></div>
+        <div class="kpi-value" id="kpiTotalPaid" data-count-to="<?= (float)$totalPaid ?>" data-suffix=" ৳"><?= format_taka($totalPaid) ?></div>
         <div class="kpi-meta" id="kpiPaidMeta"><?= bn_digits($paidCount) ?> জন জমা দিয়েছেন</div>
       </div>
 
@@ -156,7 +162,7 @@ require __DIR__ . '/includes/public_header.php';
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </span>
         </div>
-        <div class="kpi-value" id="kpiTotalDue"><?= format_taka($totalDue) ?></div>
+        <div class="kpi-value" id="kpiTotalDue" data-count-to="<?= (float)$totalDue ?>" data-suffix=" ৳"><?= format_taka($totalDue) ?></div>
         <div class="kpi-meta" id="kpiDueMeta"><?= bn_digits($dueCount) ?> জনের বকেয়া</div>
       </div>
 
@@ -167,7 +173,7 @@ require __DIR__ . '/includes/public_header.php';
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           </span>
         </div>
-        <div class="kpi-value" id="kpiNetBalance"><?= format_taka($netBalance) ?></div>
+        <div class="kpi-value" id="kpiNetBalance" data-count-to="<?= (float)$netBalance ?>" data-suffix=" ৳"><?= format_taka($netBalance) ?></div>
         <div class="kpi-meta" id="kpiExpenseMeta">মোট ব্যয়: <?= format_taka($totalExpense) ?></div>
       </div>
 
@@ -178,7 +184,7 @@ require __DIR__ . '/includes/public_header.php';
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </span>
         </div>
-        <div class="kpi-value" id="kpiTotalCount"><?= bn_digits($totalCount) ?> জন</div>
+        <div class="kpi-value" id="kpiTotalCount" data-count-to="<?= (int)$totalCount ?>" data-suffix=" জন"><?= bn_digits($totalCount) ?> জন</div>
         <div class="kpi-meta">সর্বমোট তালিকাভুক্ত</div>
       </div>
     </div>
@@ -222,11 +228,11 @@ require __DIR__ . '/includes/public_header.php';
           <?php endif; ?>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:6px;color:var(--muted);">
-              <span>সংগ্রহ: <strong class="proj-paid-val" style="color:var(--success);"><?= format_taka($pPaid) ?></strong></span>
-              <strong style="color:var(--text);"><span class="proj-pct-val"><?= bn_digits($pctLabel) ?></span>% <span style="font-weight:400;color:var(--muted);">/ লক্ষ্য: <?= format_taka($target) ?></span></strong>
+              <span>সংগ্রহ: <strong class="proj-paid-val" data-count-to="<?= (float)$pPaid ?>" data-suffix=" ৳" style="color:var(--success);"><?= format_taka($pPaid) ?></strong></span>
+              <strong style="color:var(--text);"><span class="proj-pct-val" data-count-to="<?= (float)$pct ?>" data-decimals="<?= ($pct > 0 && $pct < 1) ? 1 : 0 ?>"><?= bn_digits($pctLabel) ?></span>% <span style="font-weight:400;color:var(--muted);">/ লক্ষ্য: <?= format_taka($target) ?></span></strong>
             </div>
             <div class="progress-track">
-              <div class="progress-fill proj-progress-fill" style="width: <?= $pct > 0 ? max(1.5, round($pct, 2)) : 0 ?>%;"></div>
+              <div class="progress-fill proj-progress-fill js-sweep-bar" data-target-width="<?= $pct > 0 ? max(1.8, round($pct, 2)) : 0 ?>" style="width: 0%;"></div>
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -519,14 +525,14 @@ require __DIR__ . '/includes/public_header.php';
       currentVersion = data.version;
 
       const s = data.summary;
-      document.getElementById('heroTotalPledged').textContent = s.total_pledged_fmt;
-      document.getElementById('kpiTotalPaid').textContent = s.total_paid_fmt;
+      animateCounter(document.getElementById('heroTotalPledged'), s.total_pledged, ' ৳', 0);
+      animateCounter(document.getElementById('kpiTotalPaid'), s.total_paid, ' ৳', 0);
       document.getElementById('kpiPaidMeta').textContent = `${s.paid_count_bn} জন জমা দিয়েছেন`;
-      document.getElementById('kpiTotalDue').textContent = s.total_due_fmt;
+      animateCounter(document.getElementById('kpiTotalDue'), s.total_due, ' ৳', 0);
       document.getElementById('kpiDueMeta').textContent = `${s.due_count_bn} জনের বকেয়া`;
-      document.getElementById('kpiNetBalance').textContent = s.net_balance_fmt;
+      animateCounter(document.getElementById('kpiNetBalance'), s.net_balance, ' ৳', 0);
       document.getElementById('kpiExpenseMeta').textContent = `মোট ব্যয়: ${s.total_expense_fmt}`;
-      document.getElementById('kpiTotalCount').textContent = `${s.total_count_bn} জন`;
+      animateCounter(document.getElementById('kpiTotalCount'), s.total_count, ' জন', 0);
       document.getElementById('pillAll').textContent = `সবাই (${s.total_count_bn})`;
       document.getElementById('pillPaid').textContent = `জমা (${s.paid_count_bn})`;
       document.getElementById('pillDue').textContent = `বকেয়া (${s.due_count_bn})`;
@@ -572,8 +578,56 @@ require __DIR__ . '/includes/public_header.php';
     }
   }
 
+  function animateCounter(el, targetVal, suffix = '', decimals = 0, duration = 1250) {
+    if (!el) return;
+    const startVal = parseFloat(el.dataset.currentVal || '0') || 0;
+    el.dataset.currentVal = String(targetVal);
+    const t0 = performance.now();
+
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 4);
+      const current = startVal + (targetVal - startVal) * eased;
+      const formatted = decimals > 0
+        ? current.toFixed(decimals)
+        : Math.round(current).toLocaleString('en-US');
+      el.textContent = toBn(formatted) + suffix;
+      if (p < 1) {
+        requestAnimationFrame(frame);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function runInitialAnimations() {
+    document.querySelectorAll('[data-count-to]').forEach(el => {
+      const target = parseFloat(el.dataset.countTo || '0');
+      const suffix = el.dataset.suffix || '';
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      el.dataset.currentVal = '0';
+      animateCounter(el, target, suffix, decimals, 1300);
+    });
+
+    // Sweep progress bars to 100% first, then settle down to actual target width
+    const bars = Array.from(document.querySelectorAll('.js-sweep-bar'));
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        bars.forEach(bar => {
+          bar.style.width = '100%';
+        });
+        setTimeout(() => {
+          bars.forEach(bar => {
+            const actual = bar.dataset.targetWidth || '0';
+            bar.style.width = `${actual}%`;
+          });
+        }, 950);
+      }, 120);
+    });
+  }
+
   bindRowClicks();
   applyFilters(true);
+  runInitialAnimations();
   syncLiveData();
   setInterval(syncLiveData, 5000);
 </script>

@@ -19,7 +19,7 @@ $pendingCount = (int)$pdo->query("SELECT COUNT(*) FROM contributions WHERE appro
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>অ্যাডমিন প্যানেল — <?= e($settings['site_title']) ?></title>
   <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=7">
+  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=8">
 </head>
 <body>
   <div class="alpona-ribbon"></div>
